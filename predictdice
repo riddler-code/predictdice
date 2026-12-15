@@ -41,7 +41,7 @@ mainFrame.BorderSizePixel = 0
 mainFrame.Parent = screenGui
 
 local mainCorner = Instance.new("UICorner")
-mainCorner.CornerRadius = UDim2.new(0, 14)
+mainCorner.CornerRadius = UDim.new(0, 14)
 mainCorner.Parent = mainFrame
 
 local stroke = Instance.new("UIStroke")
@@ -83,7 +83,7 @@ resetBtn.Font = Enum.Font.GothamBold
 resetBtn.Parent = mainFrame
 
 local resetCorner = Instance.new("UICorner")
-resetCorner.CornerRadius = UDim2.new(0, 8)
+resetCorner.CornerRadius = UDim.new(0, 8)
 resetCorner.Parent = resetBtn
 
 -- Fitur geser (drag) panel utama
@@ -175,7 +175,7 @@ for i = 1, 4 do
 	slot.Parent = diceContainer
 
 	local slotCorner = Instance.new("UICorner")
-	slotCorner.CornerRadius = UDim2.new(0, 10)
+	slotCorner.CornerRadius = UDim.new(0, 10)
 	slotCorner.Parent = slot
 
 	local btn = Instance.new("TextButton")
@@ -188,7 +188,7 @@ for i = 1, 4 do
 	btn.Parent = slot
 
 	local btnCorner = Instance.new("UICorner")
-	btnCorner.CornerRadius = UDim2.new(0, 8)
+	btnCorner.CornerRadius = UDim.new(0, 8)
 	btnCorner.Parent = btn
 
 	local lbl = Instance.new("TextLabel")
@@ -202,7 +202,6 @@ for i = 1, 4 do
 
 	btn.MouseButton1Click:Connect(function()
 		currentRoll[i] = (currentRoll[i] % #COLORS) + 1
-		-- Refresh tampilan dadu
 		local c = COLORS[currentRoll[i]]
 		btn.BackgroundColor3 = c.color
 		lbl.Text = c.name
@@ -224,7 +223,7 @@ predictBtn.Font = Enum.Font.GothamBold
 predictBtn.Parent = mainFrame
 
 local predictCorner = Instance.new("UICorner")
-predictCorner.CornerRadius = UDim2.new(0, 9)
+predictCorner.CornerRadius = UDim.new(0, 9)
 predictCorner.Parent = predictBtn
 
 -- Efek sentuhan "START..." saat PREDICT ditekan
@@ -242,7 +241,7 @@ startTouchLabel.ZIndex = 10
 startTouchLabel.Parent = mainFrame
 
 local startTouchCorner = Instance.new("UICorner")
-startTouchCorner.CornerRadius = UDim2.new(0, 6)
+startTouchCorner.CornerRadius = UDim.new(0, 6)
 startTouchCorner.Parent = startTouchLabel
 
 local function playStartTouchEffect()
@@ -280,7 +279,7 @@ predCard.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
 predCard.Parent = mainFrame
 
 local predCorner = Instance.new("UICorner")
-predCorner.CornerRadius = UDim2.new(0, 10)
+predCorner.CornerRadius = UDim.new(0, 10)
 predCorner.Parent = predCard
 
 local topPredTitle = Instance.new("TextLabel")
@@ -305,7 +304,7 @@ scoreBadge.Font = Enum.Font.GothamBold
 scoreBadge.Parent = predCard
 
 local badgeCorner = Instance.new("UICorner")
-badgeCorner.CornerRadius = UDim2.new(0, 6)
+badgeCorner.CornerRadius = UDim.new(0, 6)
 badgeCorner.Parent = scoreBadge
 
 local predSwatch = Instance.new("Frame")
@@ -315,7 +314,7 @@ predSwatch.BackgroundColor3 = COLORS[1].color
 predSwatch.Parent = predCard
 
 local swatchCorner = Instance.new("UICorner")
-swatchCorner.CornerRadius = UDim2.new(0, 8)
+swatchCorner.CornerRadius = UDim.new(0, 8)
 swatchCorner.Parent = predSwatch
 
 local predDot = Instance.new("TextLabel")
@@ -360,7 +359,7 @@ statsBtn.Font = Enum.Font.GothamMedium
 statsBtn.Parent = predCard
 
 local statsCorner = Instance.new("UICorner")
-statsCorner.CornerRadius = UDim2.new(0, 8)
+statsCorner.CornerRadius = UDim.new(0, 8)
 statsCorner.Parent = statsBtn
 
 -- Kontrol Step (-10, -1, STEP, +1, +10)
@@ -371,7 +370,7 @@ stepCard.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
 stepCard.Parent = mainFrame
 
 local stepCorner = Instance.new("UICorner")
-stepCorner.CornerRadius = UDim2.new(0, 10)
+stepCorner.CornerRadius = UDim.new(0, 10)
 stepCorner.Parent = stepCard
 
 local stepValueLabel = Instance.new("TextLabel")
@@ -406,7 +405,7 @@ local function makeStepBtn(text, xPos, delta)
 	b.Parent = stepCard
 
 	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim2.new(0, 8)
+	c.CornerRadius = UDim.new(0, 8)
 	c.Parent = b
 
 	b.MouseButton1Click:Connect(function()
@@ -476,8 +475,8 @@ local function updatePrediction()
 	for rIdx = startIdx, totalRolls do
 		local weight = 1 + ((rIdx - startIdx + 1) / math.max(1, stepOffset))
 		for _, colorIdx in ipairs(history[rIdx]) do
-			counts[colorIdx] += weight
-			totalWeight += weight
+			counts[colorIdx] = counts[colorIdx] + weight
+			totalWeight = totalWeight + weight
 		end
 	end
 
@@ -510,7 +509,7 @@ predictBtn.MouseButton1Click:Connect(function()
 	local snapshot = { currentRoll[1], currentRoll[2], currentRoll[3], currentRoll[4] }
 	table.insert(history, snapshot)
 
-	task.spawn(function()
+	spawn(function()
 		local spinSteps = 14
 		for step = 1, spinSteps do
 			local rngColor = COLORS[math.random(1, #COLORS)]
@@ -521,7 +520,7 @@ predictBtn.MouseButton1Click:Connect(function()
 
 			-- Makin lama makin melambat biar terasa hoki-hokian
 			local delayTime = 0.04 + (step / spinSteps) * 0.06
-			task.wait(delayTime)
+			wait(delayTime)
 		end
 
 		updatePrediction()
@@ -551,7 +550,7 @@ statsBtn.MouseButton1Click:Connect(function()
 	for i, c in ipairs(COLORS) do totals[i] = 0 end
 	for _, r in ipairs(history) do
 		for _, cIdx in ipairs(r) do
-			totals[cIdx] += 1
+			totals[cIdx] = totals[cIdx] + 1
 		end
 	end
 	for i, c in ipairs(COLORS) do
