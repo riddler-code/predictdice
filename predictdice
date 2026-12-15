@@ -32,16 +32,33 @@ screenGui.Name = "DicePredictorGui"
 screenGui.ResetOnSpawn = false
 screenGui.Parent = playerGui
 
+-- Tombol kecil saat GUI disembunyikan
+local toggleShowBtn = Instance.new("TextButton")
+toggleShowBtn.Name = "ToggleShowBtn"
+toggleShowBtn.Size = UDim2.new(0, 56, 0, 26)
+toggleShowBtn.Position = UDim2.new(0, 12, 0.5, -13)
+toggleShowBtn.BackgroundColor3 = Color3.fromRGB(24, 24, 32)
+toggleShowBtn.Text = "Dice"
+toggleShowBtn.TextColor3 = Color3.fromRGB(245, 245, 250)
+toggleShowBtn.TextSize = 11
+toggleShowBtn.Font = Enum.Font.GothamBold
+toggleShowBtn.Visible = false
+toggleShowBtn.Parent = screenGui
+
+local toggleShowCorner = Instance.new("UICorner")
+toggleShowCorner.CornerRadius = UDim2.new(0, 8)
+toggleShowCorner.Parent = toggleShowBtn
+
 local mainFrame = Instance.new("Frame")
 mainFrame.Name = "MainFrame"
-mainFrame.Size = UDim2.new(0, 260, 0, 370)
-mainFrame.Position = UDim2.new(0.5, -130, 0.5, -185)
+mainFrame.Size = UDim2.new(0, 215, 0, 310)
+mainFrame.Position = UDim2.new(0.5, -107, 0.5, -155)
 mainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
 mainFrame.BorderSizePixel = 0
 mainFrame.Parent = screenGui
 
 local mainCorner = Instance.new("UICorner")
-mainCorner.CornerRadius = UDim.new(0, 14)
+mainCorner.CornerRadius = UDim.new(0, 12)
 mainCorner.Parent = mainFrame
 
 local stroke = Instance.new("UIStroke")
@@ -51,40 +68,91 @@ stroke.Parent = mainFrame
 
 -- Header
 local titleLabel = Instance.new("TextLabel")
-titleLabel.Size = UDim2.new(1, -64, 0, 20)
-titleLabel.Position = UDim2.new(0, 12, 0, 10)
+titleLabel.Size = UDim2.new(1, -102, 0, 18)
+titleLabel.Position = UDim2.new(0, 10, 0, 8)
 titleLabel.BackgroundTransparency = 1
 titleLabel.Text = "Dice Predictor  •"
 titleLabel.TextColor3 = Color3.fromRGB(245, 245, 250)
-titleLabel.TextSize = 14
+titleLabel.TextSize = 11
 titleLabel.Font = Enum.Font.GothamBold
 titleLabel.TextXAlignment = Enum.TextXAlignment.Left
 titleLabel.Parent = mainFrame
 
 local subLabel = Instance.new("TextLabel")
-subLabel.Size = UDim2.new(1, -24, 0, 14)
-subLabel.Position = UDim2.new(0, 12, 0, 29)
+subLabel.Size = UDim2.new(1, -20, 0, 12)
+subLabel.Position = UDim2.new(0, 10, 0, 24)
 subLabel.BackgroundTransparency = 1
 subLabel.Text = "COLOR ANALYSIS • DICE EDITION"
 subLabel.TextColor3 = Color3.fromRGB(140, 140, 160)
-subLabel.TextSize = 8
+subLabel.TextSize = 7
 subLabel.Font = Enum.Font.GothamMedium
 subLabel.TextXAlignment = Enum.TextXAlignment.Left
 subLabel.Parent = mainFrame
 
+-- Tombol perkecil (-) dan sembunyikan (x)
+local shrinkBtn = Instance.new("TextButton")
+shrinkBtn.Size = UDim2.new(0, 20, 0, 20)
+shrinkBtn.Position = UDim2.new(1, -76, 0, 9)
+shrinkBtn.BackgroundColor3 = Color3.fromRGB(32, 32, 42)
+shrinkBtn.Text = "-"
+shrinkBtn.TextColor3 = Color3.fromRGB(220, 220, 235)
+shrinkBtn.TextSize = 13
+shrinkBtn.Font = Enum.Font.GothamBold
+shrinkBtn.Parent = mainFrame
+
+local shrinkCorner = Instance.new("UICorner")
+shrinkCorner.CornerRadius = UDim2.new(0, 6)
+shrinkCorner.Parent = shrinkBtn
+
+local hideBtn = Instance.new("TextButton")
+hideBtn.Size = UDim2.new(0, 20, 0, 20)
+hideBtn.Position = UDim2.new(1, -53, 0, 9)
+hideBtn.BackgroundColor3 = Color3.fromRGB(48, 26, 34)
+hideBtn.Text = "x"
+hideBtn.TextColor3 = Color3.fromRGB(251, 113, 133)
+hideBtn.TextSize = 11
+hideBtn.Font = Enum.Font.GothamBold
+hideBtn.Parent = mainFrame
+
+local hideCorner = Instance.new("UICorner")
+hideCorner.CornerRadius = UDim2.new(0, 6)
+hideCorner.Parent = hideBtn
+
 local resetBtn = Instance.new("TextButton")
-resetBtn.Size = UDim2.new(0, 26, 0, 26)
-resetBtn.Position = UDim2.new(1, -38, 0, 11)
+resetBtn.Size = UDim2.new(0, 20, 0, 20)
+resetBtn.Position = UDim2.new(1, -30, 0, 9)
 resetBtn.BackgroundColor3 = Color3.fromRGB(32, 32, 42)
 resetBtn.Text = "↻"
 resetBtn.TextColor3 = Color3.fromRGB(220, 220, 235)
-resetBtn.TextSize = 15
+resetBtn.TextSize = 12
 resetBtn.Font = Enum.Font.GothamBold
 resetBtn.Parent = mainFrame
 
 local resetCorner = Instance.new("UICorner")
-resetCorner.CornerRadius = UDim.new(0, 8)
+resetCorner.CornerRadius = UDim2.new(0, 6)
 resetCorner.Parent = resetBtn
+
+local isMini = false
+shrinkBtn.MouseButton1Click:Connect(function()
+	isMini = not isMini
+	if isMini then
+		mainFrame.Size = UDim2.new(0, 165, 0, 225)
+		shrinkBtn.Text = "+"
+	else
+		mainFrame.Size = UDim2.new(0, 215, 0, 310)
+		shrinkBtn.Text = "-"
+	end
+end)
+
+hideBtn.MouseButton1Click:Connect(function()
+	mainFrame.Visible = false
+	toggleShowBtn.Visible = true
+end)
+
+toggleShowBtn.MouseButton1Click:Connect(function()
+	mainFrame.Visible = true
+	toggleShowBtn.Visible = false
+end)
 
 -- Fitur geser (drag) panel utama
 do
@@ -132,37 +200,37 @@ end
 
 -- Section: COLOR ROLL (4)
 local rollHeader = Instance.new("TextLabel")
-rollHeader.Size = UDim2.new(0.5, 0, 0, 14)
-rollHeader.Position = UDim2.new(0, 12, 0, 52)
+rollHeader.Size = UDim2.new(0.5, 0, 0, 12)
+rollHeader.Position = UDim2.new(0, 10, 0, 42)
 rollHeader.BackgroundTransparency = 1
 rollHeader.Text = "COLOR ROLL (4)"
 rollHeader.TextColor3 = Color3.fromRGB(150, 150, 170)
-rollHeader.TextSize = 8
+rollHeader.TextSize = 7
 rollHeader.Font = Enum.Font.GothamBold
 rollHeader.TextXAlignment = Enum.TextXAlignment.Left
 rollHeader.Parent = mainFrame
 
 local tapHint = Instance.new("TextLabel")
-tapHint.Size = UDim2.new(0.5, -12, 0, 14)
-tapHint.Position = UDim2.new(0.5, 0, 0, 52)
+tapHint.Size = UDim2.new(0.5, -10, 0, 12)
+tapHint.Position = UDim2.new(0.5, 0, 0, 42)
 tapHint.BackgroundTransparency = 1
 tapHint.Text = "Tap dice to cycle"
 tapHint.TextColor3 = Color3.fromRGB(130, 130, 150)
-tapHint.TextSize = 8
+tapHint.TextSize = 7
 tapHint.Font = Enum.Font.Gotham
 tapHint.TextXAlignment = Enum.TextXAlignment.Right
 tapHint.Parent = mainFrame
 
 local diceContainer = Instance.new("Frame")
-diceContainer.Size = UDim2.new(1, -24, 0, 72)
-diceContainer.Position = UDim2.new(0, 12, 0, 68)
+diceContainer.Size = UDim2.new(1, -20, 0, 58)
+diceContainer.Position = UDim2.new(0, 10, 0, 55)
 diceContainer.BackgroundTransparency = 1
 diceContainer.Parent = mainFrame
 
 local diceLayout = Instance.new("UIListLayout")
 diceLayout.FillDirection = Enum.FillDirection.Horizontal
 diceLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-diceLayout.Padding = UDim.new(0, 6)
+diceLayout.Padding = UDim.new(0, 5)
 diceLayout.Parent = diceContainer
 
 local diceButtons = {}
@@ -170,33 +238,33 @@ local diceLabels = {}
 
 for i = 1, 4 do
 	local slot = Instance.new("Frame")
-	slot.Size = UDim2.new(0, 53, 0, 70)
+	slot.Size = UDim2.new(0, 44, 0, 56)
 	slot.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
 	slot.Parent = diceContainer
 
 	local slotCorner = Instance.new("UICorner")
-	slotCorner.CornerRadius = UDim.new(0, 10)
+	slotCorner.CornerRadius = UDim2.new(0, 8)
 	slotCorner.Parent = slot
 
 	local btn = Instance.new("TextButton")
-	btn.Size = UDim2.new(0, 38, 0, 38)
-	btn.Position = UDim2.new(0.5, -19, 0, 7)
+	btn.Size = UDim2.new(0, 30, 0, 30)
+	btn.Position = UDim2.new(0.5, -15, 0, 5)
 	btn.Text = "•"
 	btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-	btn.TextSize = 18
+	btn.TextSize = 15
 	btn.Font = Enum.Font.GothamBold
 	btn.Parent = slot
 
 	local btnCorner = Instance.new("UICorner")
-	btnCorner.CornerRadius = UDim.new(0, 8)
+	btnCorner.CornerRadius = UDim2.new(0, 7)
 	btnCorner.Parent = btn
 
 	local lbl = Instance.new("TextLabel")
-	lbl.Size = UDim2.new(1, 0, 0, 14)
-	lbl.Position = UDim2.new(0, 0, 0, 50)
+	lbl.Size = UDim2.new(1, 0, 0, 12)
+	lbl.Position = UDim2.new(0, 0, 0, 39)
 	lbl.BackgroundTransparency = 1
 	lbl.TextColor3 = Color3.fromRGB(210, 210, 225)
-	lbl.TextSize = 9
+	lbl.TextSize = 8
 	lbl.Font = Enum.Font.GothamMedium
 	lbl.Parent = slot
 
@@ -213,108 +281,108 @@ end
 
 -- Tombol PREDICT
 local predictBtn = Instance.new("TextButton")
-predictBtn.Size = UDim2.new(1, -24, 0, 32)
-predictBtn.Position = UDim2.new(0, 12, 0, 148)
+predictBtn.Size = UDim2.new(1, -20, 0, 26)
+predictBtn.Position = UDim2.new(0, 10, 0, 121)
 predictBtn.BackgroundColor3 = Color3.fromRGB(186, 224, 255)
 predictBtn.Text = "PREDICT"
 predictBtn.TextColor3 = Color3.fromRGB(15, 23, 42)
-predictBtn.TextSize = 11
+predictBtn.TextSize = 10
 predictBtn.Font = Enum.Font.GothamBold
 predictBtn.Parent = mainFrame
 
 local predictCorner = Instance.new("UICorner")
-predictCorner.CornerRadius = UDim.new(0, 9)
+predictCorner.CornerRadius = UDim2.new(0, 8)
 predictCorner.Parent = predictBtn
 
 -- Efek sentuhan "START..." saat PREDICT ditekan
 local startTouchLabel = Instance.new("TextLabel")
-startTouchLabel.Size = UDim2.new(0, 90, 0, 18)
-startTouchLabel.Position = UDim2.new(0.5, -45, 0, 130)
+startTouchLabel.Size = UDim2.new(0, 76, 0, 16)
+startTouchLabel.Position = UDim2.new(0.5, -38, 0, 105)
 startTouchLabel.BackgroundColor3 = Color3.fromRGB(38, 38, 52)
 startTouchLabel.BackgroundTransparency = 1
 startTouchLabel.Text = "START..."
 startTouchLabel.TextColor3 = Color3.fromRGB(255, 240, 130)
 startTouchLabel.TextTransparency = 1
-startTouchLabel.TextSize = 9
+startTouchLabel.TextSize = 8
 startTouchLabel.Font = Enum.Font.GothamBold
 startTouchLabel.ZIndex = 10
 startTouchLabel.Parent = mainFrame
 
 local startTouchCorner = Instance.new("UICorner")
-startTouchCorner.CornerRadius = UDim.new(0, 6)
+startTouchCorner.CornerRadius = UDim2.new(0, 6)
 startTouchCorner.Parent = startTouchLabel
 
 local function playStartTouchEffect()
-	startTouchLabel.Position = UDim2.new(0.5, -45, 0, 132)
+	startTouchLabel.Position = UDim2.new(0.5, -38, 0, 107)
 	startTouchLabel.BackgroundTransparency = 0.15
 	startTouchLabel.TextTransparency = 0
 
 	local pressTween = TweenService:Create(
 		predictBtn,
 		TweenInfo.new(0.09, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-		{ Size = UDim2.new(1, -30, 0, 29), Position = UDim2.new(0, 15, 0, 149) }
+		{ Size = UDim2.new(1, -26, 0, 23), Position = UDim2.new(0, 13, 0, 122) }
 	)
 	pressTween:Play()
 	pressTween.Completed:Connect(function()
 		TweenService:Create(
 			predictBtn,
 			TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-			{ Size = UDim2.new(1, -24, 0, 32), Position = UDim2.new(0, 12, 0, 148) }
+			{ Size = UDim2.new(1, -20, 0, 26), Position = UDim2.new(0, 10, 0, 121) }
 		):Play()
 	end)
 
 	local floatTween = TweenService:Create(
 		startTouchLabel,
 		TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-		{ Position = UDim2.new(0.5, -45, 0, 120), BackgroundTransparency = 1, TextTransparency = 1 }
+		{ Position = UDim2.new(0.5, -38, 0, 96), BackgroundTransparency = 1, TextTransparency = 1 }
 	)
 	floatTween:Play()
 end
 
 -- Kartu TOP PREDICTION
 local predCard = Instance.new("Frame")
-predCard.Size = UDim2.new(1, -24, 0, 82)
-predCard.Position = UDim2.new(0, 12, 0, 188)
+predCard.Size = UDim2.new(1, -20, 0, 70)
+predCard.Position = UDim2.new(0, 10, 0, 154)
 predCard.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
 predCard.Parent = mainFrame
 
 local predCorner = Instance.new("UICorner")
-predCorner.CornerRadius = UDim.new(0, 10)
+predCorner.CornerRadius = UDim2.new(0, 9)
 predCorner.Parent = predCard
 
 local topPredTitle = Instance.new("TextLabel")
-topPredTitle.Size = UDim2.new(0.45, 0, 0, 14)
-topPredTitle.Position = UDim2.new(0, 10, 0, 8)
+topPredTitle.Size = UDim2.new(0.45, 0, 0, 12)
+topPredTitle.Position = UDim2.new(0, 8, 0, 6)
 topPredTitle.BackgroundTransparency = 1
 topPredTitle.Text = "TOP PREDICTION"
 topPredTitle.TextColor3 = Color3.fromRGB(145, 145, 165)
-topPredTitle.TextSize = 8
+topPredTitle.TextSize = 7
 topPredTitle.Font = Enum.Font.GothamBold
 topPredTitle.TextXAlignment = Enum.TextXAlignment.Left
 topPredTitle.Parent = predCard
 
 local scoreBadge = Instance.new("TextLabel")
-scoreBadge.Size = UDim2.new(0, 112, 0, 18)
-scoreBadge.Position = UDim2.new(1, -122, 0, 7)
+scoreBadge.Size = UDim2.new(0, 92, 0, 15)
+scoreBadge.Position = UDim2.new(1, -100, 0, 5)
 scoreBadge.BackgroundColor3 = Color3.fromRGB(58, 24, 38)
 scoreBadge.Text = "MODEL SCORE 0%"
 scoreBadge.TextColor3 = Color3.fromRGB(251, 113, 133)
-scoreBadge.TextSize = 8
+scoreBadge.TextSize = 7
 scoreBadge.Font = Enum.Font.GothamBold
 scoreBadge.Parent = predCard
 
 local badgeCorner = Instance.new("UICorner")
-badgeCorner.CornerRadius = UDim.new(0, 6)
+badgeCorner.CornerRadius = UDim2.new(0, 5)
 badgeCorner.Parent = scoreBadge
 
 local predSwatch = Instance.new("Frame")
-predSwatch.Size = UDim2.new(0, 32, 0, 32)
-predSwatch.Position = UDim2.new(0, 10, 0, 34)
+predSwatch.Size = UDim2.new(0, 26, 0, 26)
+predSwatch.Position = UDim2.new(0, 8, 0, 28)
 predSwatch.BackgroundColor3 = COLORS[1].color
 predSwatch.Parent = predCard
 
 local swatchCorner = Instance.new("UICorner")
-swatchCorner.CornerRadius = UDim.new(0, 8)
+swatchCorner.CornerRadius = UDim2.new(0, 6)
 swatchCorner.Parent = predSwatch
 
 local predDot = Instance.new("TextLabel")
@@ -322,90 +390,90 @@ predDot.Size = UDim2.new(1, 0, 1, 0)
 predDot.BackgroundTransparency = 1
 predDot.Text = "•"
 predDot.TextColor3 = Color3.fromRGB(255, 255, 255)
-predDot.TextSize = 16
+predDot.TextSize = 14
 predDot.Font = Enum.Font.GothamBold
 predDot.Parent = predSwatch
 
 local predColorName = Instance.new("TextLabel")
-predColorName.Size = UDim2.new(0, 95, 0, 18)
-predColorName.Position = UDim2.new(0, 48, 0, 32)
+predColorName.Size = UDim2.new(0, 80, 0, 15)
+predColorName.Position = UDim2.new(0, 39, 0, 27)
 predColorName.BackgroundTransparency = 1
 predColorName.Text = "Blue"
 predColorName.TextColor3 = Color3.fromRGB(96, 165, 250)
-predColorName.TextSize = 13
+predColorName.TextSize = 11
 predColorName.Font = Enum.Font.GothamBold
 predColorName.TextXAlignment = Enum.TextXAlignment.Left
 predColorName.Parent = predCard
 
 local predSub = Instance.new("TextLabel")
-predSub.Size = UDim2.new(0, 110, 0, 14)
-predSub.Position = UDim2.new(0, 48, 0, 50)
+predSub.Size = UDim2.new(0, 92, 0, 12)
+predSub.Position = UDim2.new(0, 39, 0, 42)
 predSub.BackgroundTransparency = 1
 predSub.Text = "From 0 recorded rolls"
 predSub.TextColor3 = Color3.fromRGB(150, 150, 170)
-predSub.TextSize = 8
+predSub.TextSize = 7
 predSub.Font = Enum.Font.Gotham
 predSub.TextXAlignment = Enum.TextXAlignment.Left
 predSub.Parent = predCard
 
 local statsBtn = Instance.new("TextButton")
-statsBtn.Size = UDim2.new(0, 68, 0, 22)
-statsBtn.Position = UDim2.new(1, -78, 0, 40)
+statsBtn.Size = UDim2.new(0, 54, 0, 18)
+statsBtn.Position = UDim2.new(1, -62, 0, 34)
 statsBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
 statsBtn.Text = "Local Stats"
 statsBtn.TextColor3 = Color3.fromRGB(215, 215, 230)
-statsBtn.TextSize = 9
+statsBtn.TextSize = 7
 statsBtn.Font = Enum.Font.GothamMedium
 statsBtn.Parent = predCard
 
 local statsCorner = Instance.new("UICorner")
-statsCorner.CornerRadius = UDim.new(0, 8)
+statsCorner.CornerRadius = UDim2.new(0, 6)
 statsCorner.Parent = statsBtn
 
 -- Kontrol Step (-10, -1, STEP, +1, +10)
 local stepCard = Instance.new("Frame")
-stepCard.Size = UDim2.new(1, -24, 0, 46)
-stepCard.Position = UDim2.new(0, 12, 0, 278)
+stepCard.Size = UDim2.new(1, -20, 0, 38)
+stepCard.Position = UDim2.new(0, 10, 0, 231)
 stepCard.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
 stepCard.Parent = mainFrame
 
 local stepCorner = Instance.new("UICorner")
-stepCorner.CornerRadius = UDim.new(0, 10)
+stepCorner.CornerRadius = UDim2.new(0, 9)
 stepCorner.Parent = stepCard
 
 local stepValueLabel = Instance.new("TextLabel")
-stepValueLabel.Size = UDim2.new(0, 48, 0, 18)
-stepValueLabel.Position = UDim2.new(0.5, -24, 0, 6)
+stepValueLabel.Size = UDim2.new(0, 38, 0, 15)
+stepValueLabel.Position = UDim2.new(0.5, -19, 0, 4)
 stepValueLabel.BackgroundTransparency = 1
 stepValueLabel.Text = tostring(stepOffset)
 stepValueLabel.TextColor3 = Color3.fromRGB(240, 240, 250)
-stepValueLabel.TextSize = 13
+stepValueLabel.TextSize = 11
 stepValueLabel.Font = Enum.Font.GothamBold
 stepValueLabel.Parent = stepCard
 
 local stepTitleLabel = Instance.new("TextLabel")
-stepTitleLabel.Size = UDim2.new(0, 48, 0, 12)
-stepTitleLabel.Position = UDim2.new(0.5, -24, 0, 26)
+stepTitleLabel.Size = UDim2.new(0, 38, 0, 10)
+stepTitleLabel.Position = UDim2.new(0.5, -19, 0, 21)
 stepTitleLabel.BackgroundTransparency = 1
 stepTitleLabel.Text = "STEP"
 stepTitleLabel.TextColor3 = Color3.fromRGB(140, 140, 160)
-stepTitleLabel.TextSize = 8
+stepTitleLabel.TextSize = 7
 stepTitleLabel.Font = Enum.Font.GothamBold
 stepTitleLabel.Parent = stepCard
 
 local function makeStepBtn(text, xPos, delta)
 	local b = Instance.new("TextButton")
-	b.Size = UDim2.new(0, 36, 0, 28)
-	b.Position = UDim2.new(0, xPos, 0.5, -14)
+	b.Size = UDim2.new(0, 30, 0, 24)
+	b.Position = UDim2.new(0, xPos, 0.5, -12)
 	b.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
 	b.Text = text
 	b.TextColor3 = Color3.fromRGB(220, 220, 235)
-	b.TextSize = 10
+	b.TextSize = 9
 	b.Font = Enum.Font.GothamBold
 	b.Parent = stepCard
 
 	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, 8)
+	c.CornerRadius = UDim2.new(0, 6)
 	c.Parent = b
 
 	b.MouseButton1Click:Connect(function()
@@ -414,30 +482,30 @@ local function makeStepBtn(text, xPos, delta)
 	end)
 end
 
-makeStepBtn("-10", 8, -10)
-makeStepBtn("-1", 48, -1)
-makeStepBtn("+1", 152, 1)
-makeStepBtn("+10", 192, 10)
+makeStepBtn("-10", 6, -10)
+makeStepBtn("-1", 39, -1)
+makeStepBtn("+1", 126, 1)
+makeStepBtn("+10", 159, 10)
 
 -- Footer
 local footerLeft = Instance.new("TextLabel")
-footerLeft.Size = UDim2.new(0.55, 0, 0, 18)
-footerLeft.Position = UDim2.new(0, 12, 1, -24)
+footerLeft.Size = UDim2.new(0.55, 0, 0, 15)
+footerLeft.Position = UDim2.new(0, 10, 1, -20)
 footerLeft.BackgroundTransparency = 1
 footerLeft.Text = "Rolls: 0 • Dice: 0"
 footerLeft.TextColor3 = Color3.fromRGB(130, 130, 150)
-footerLeft.TextSize = 9
+footerLeft.TextSize = 7
 footerLeft.Font = Enum.Font.Gotham
 footerLeft.TextXAlignment = Enum.TextXAlignment.Left
 footerLeft.Parent = mainFrame
 
 local footerRight = Instance.new("TextLabel")
-footerRight.Size = UDim2.new(0.45, -12, 0, 18)
-footerRight.Position = UDim2.new(0.55, 0, 1, -24)
+footerRight.Size = UDim2.new(0.45, -10, 0, 15)
+footerRight.Position = UDim2.new(0.55, 0, 1, -20)
 footerRight.BackgroundTransparency = 1
 footerRight.Text = "6-Color Local Engine"
 footerRight.TextColor3 = Color3.fromRGB(130, 130, 150)
-footerRight.TextSize = 9
+footerRight.TextSize = 7
 footerRight.Font = Enum.Font.Gotham
 footerRight.TextXAlignment = Enum.TextXAlignment.Right
 footerRight.Parent = mainFrame
