@@ -30,12 +30,14 @@ local isRolling = false
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "DicePredictorGui"
 screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 screenGui.Parent = playerGui
 
 local mainFrame = Instance.new("Frame")
 mainFrame.Name = "MainFrame"
 mainFrame.Size = UDim2.new(0, 380, 0, 540)
-mainFrame.Position = UDim2.new(0.5, -190, 0.5, -270)
+mainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+mainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
 mainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
 mainFrame.BorderSizePixel = 0
 mainFrame.Parent = screenGui
@@ -46,7 +48,7 @@ uiScale.Scale = 0.65
 uiScale.Parent = mainFrame
 
 local mainCorner = Instance.new("UICorner")
-mainCorner.CornerRadius = UDim2.new(0, 18)
+mainCorner.CornerRadius = UDim.new(0, 18)
 mainCorner.Parent = mainFrame
 
 local stroke = Instance.new("UIStroke")
@@ -89,7 +91,7 @@ shrinkBtn.Font = Enum.Font.GothamBold
 shrinkBtn.Parent = mainFrame
 
 local shrinkCorner = Instance.new("UICorner")
-shrinkCorner.CornerRadius = UDim2.new(0, 8)
+shrinkCorner.CornerRadius = UDim.new(0, 8)
 shrinkCorner.Parent = shrinkBtn
 
 local growBtn = Instance.new("TextButton")
@@ -103,7 +105,7 @@ growBtn.Font = Enum.Font.GothamBold
 growBtn.Parent = mainFrame
 
 local growCorner = Instance.new("UICorner")
-growCorner.CornerRadius = UDim2.new(0, 8)
+growCorner.CornerRadius = UDim.new(0, 8)
 growCorner.Parent = growBtn
 
 shrinkBtn.MouseButton1Click:Connect(function()
@@ -125,7 +127,7 @@ resetBtn.Font = Enum.Font.GothamBold
 resetBtn.Parent = mainFrame
 
 local resetCorner = Instance.new("UICorner")
-resetCorner.CornerRadius = UDim2.new(0, 10)
+resetCorner.CornerRadius = UDim.new(0, 10)
 resetCorner.Parent = resetBtn
 
 -- Fitur geser (drag) panel utama
@@ -217,7 +219,7 @@ for i = 1, 4 do
 	slot.Parent = diceContainer
 
 	local slotCorner = Instance.new("UICorner")
-	slotCorner.CornerRadius = UDim2.new(0, 14)
+	slotCorner.CornerRadius = UDim.new(0, 14)
 	slotCorner.Parent = slot
 
 	local btn = Instance.new("TextButton")
@@ -230,7 +232,7 @@ for i = 1, 4 do
 	btn.Parent = slot
 
 	local btnCorner = Instance.new("UICorner")
-	btnCorner.CornerRadius = UDim2.new(0, 12)
+	btnCorner.CornerRadius = UDim.new(0, 12)
 	btnCorner.Parent = btn
 
 	local lbl = Instance.new("TextLabel")
@@ -266,7 +268,7 @@ predictBtn.Font = Enum.Font.GothamBold
 predictBtn.Parent = mainFrame
 
 local predictCorner = Instance.new("UICorner")
-predictCorner.CornerRadius = UDim2.new(0, 12)
+predictCorner.CornerRadius = UDim.new(0, 12)
 predictCorner.Parent = predictBtn
 
 -- Efek sentuhan "START..." saat PREDICT ditekan
@@ -284,7 +286,7 @@ startTouchLabel.ZIndex = 10
 startTouchLabel.Parent = mainFrame
 
 local startTouchCorner = Instance.new("UICorner")
-startTouchCorner.CornerRadius = UDim2.new(0, 8)
+startTouchCorner.CornerRadius = UDim.new(0, 8)
 startTouchCorner.Parent = startTouchLabel
 
 local function playStartTouchEffect()
@@ -322,7 +324,7 @@ predCard.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
 predCard.Parent = mainFrame
 
 local predCorner = Instance.new("UICorner")
-predCorner.CornerRadius = UDim2.new(0, 14)
+predCorner.CornerRadius = UDim.new(0, 14)
 predCorner.Parent = predCard
 
 local topPredTitle = Instance.new("TextLabel")
@@ -347,7 +349,7 @@ scoreBadge.Font = Enum.Font.GothamBold
 scoreBadge.Parent = predCard
 
 local badgeCorner = Instance.new("UICorner")
-badgeCorner.CornerRadius = UDim2.new(0, 8)
+badgeCorner.CornerRadius = UDim.new(0, 8)
 badgeCorner.Parent = scoreBadge
 
 local predSwatch = Instance.new("Frame")
@@ -357,7 +359,7 @@ predSwatch.BackgroundColor3 = COLORS[1].color
 predSwatch.Parent = predCard
 
 local swatchCorner = Instance.new("UICorner")
-swatchCorner.CornerRadius = UDim2.new(0, 10)
+swatchCorner.CornerRadius = UDim.new(0, 10)
 swatchCorner.Parent = predSwatch
 
 local predDot = Instance.new("TextLabel")
@@ -402,7 +404,7 @@ statsBtn.Font = Enum.Font.GothamMedium
 statsBtn.Parent = predCard
 
 local statsCorner = Instance.new("UICorner")
-statsCorner.CornerRadius = UDim2.new(0, 10)
+statsCorner.CornerRadius = UDim.new(0, 10)
 statsCorner.Parent = statsBtn
 
 -- Kontrol Step (-10, -1, STEP, +1, +10)
@@ -413,7 +415,7 @@ stepCard.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
 stepCard.Parent = mainFrame
 
 local stepCorner = Instance.new("UICorner")
-stepCorner.CornerRadius = UDim2.new(0, 14)
+stepCorner.CornerRadius = UDim.new(0, 14)
 stepCorner.Parent = stepCard
 
 local stepValueLabel = Instance.new("TextLabel")
@@ -448,7 +450,7 @@ local function makeStepBtn(text, xPos, delta)
 	b.Parent = stepCard
 
 	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim2.new(0, 10)
+	c.CornerRadius = UDim.new(0, 10)
 	c.Parent = b
 
 	b.MouseButton1Click:Connect(function()
