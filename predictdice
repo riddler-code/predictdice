@@ -1,4 +1,7 @@
 local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
@@ -22,6 +25,7 @@ local COLORS = {
 local currentRoll = {1, 1, 1, 2} -- Index warna untuk 4 dadu (Blue, Blue, Blue, Orange)
 local history = {}              -- Menyimpan riwayat roll { {1,1,1,2}, ... }
 local stepOffset = 1
+local isRolling = false
 
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "DicePredictorGui"
@@ -36,13 +40,13 @@ mainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
 mainFrame.BorderSizePixel = 0
 mainFrame.Parent = screenGui
 
--- Perkecil ukuran keseluruhan UI tanpa mengubah layout/posisi internal
+-- Perkecil ukuran awal UI agar tidak terlalu menutupi layar
 local uiScale = Instance.new("UIScale")
 uiScale.Scale = 0.65
 uiScale.Parent = mainFrame
 
 local mainCorner = Instance.new("UICorner")
-mainCorner.CornerRadius = UDim.new(0, 18)
+mainCorner.CornerRadius = UDim2.new(0, 18)
 mainCorner.Parent = mainFrame
 
 local stroke = Instance.new("UIStroke")
@@ -52,7 +56,7 @@ stroke.Parent = mainFrame
 
 -- Header
 local titleLabel = Instance.new("TextLabel")
-titleLabel.Size = UDim2.new(1, -70, 0, 28)
+titleLabel.Size = UDim2.new(1, -135, 0, 28)
 titleLabel.Position = UDim2.new(0, 18, 0, 14)
 titleLabel.BackgroundTransparency = 1
 titleLabel.Text = "Dice Predictor  •"
@@ -73,6 +77,43 @@ subLabel.Font = Enum.Font.GothamMedium
 subLabel.TextXAlignment = Enum.TextXAlignment.Left
 subLabel.Parent = mainFrame
 
+-- Tombol perkecil (-) dan perbesar (+) UI
+local shrinkBtn = Instance.new("TextButton")
+shrinkBtn.Size = UDim2.new(0, 26, 0, 26)
+shrinkBtn.Position = UDim2.new(1, -118, 0, 21)
+shrinkBtn.BackgroundColor3 = Color3.fromRGB(32, 32, 42)
+shrinkBtn.Text = "-"
+shrinkBtn.TextColor3 = Color3.fromRGB(220, 220, 235)
+shrinkBtn.TextSize = 16
+shrinkBtn.Font = Enum.Font.GothamBold
+shrinkBtn.Parent = mainFrame
+
+local shrinkCorner = Instance.new("UICorner")
+shrinkCorner.CornerRadius = UDim2.new(0, 8)
+shrinkCorner.Parent = shrinkBtn
+
+local growBtn = Instance.new("TextButton")
+growBtn.Size = UDim2.new(0, 26, 0, 26)
+growBtn.Position = UDim2.new(1, -88, 0, 21)
+growBtn.BackgroundColor3 = Color3.fromRGB(32, 32, 42)
+growBtn.Text = "+"
+growBtn.TextColor3 = Color3.fromRGB(220, 220, 235)
+growBtn.TextSize = 16
+growBtn.Font = Enum.Font.GothamBold
+growBtn.Parent = mainFrame
+
+local growCorner = Instance.new("UICorner")
+growCorner.CornerRadius = UDim2.new(0, 8)
+growCorner.Parent = growBtn
+
+shrinkBtn.MouseButton1Click:Connect(function()
+	uiScale.Scale = math.clamp(math.round((uiScale.Scale - 0.1) * 100) / 100, 0.35, 1.2)
+end)
+
+growBtn.MouseButton1Click:Connect(function()
+	uiScale.Scale = math.clamp(math.round((uiScale.Scale + 0.1) * 100) / 100, 0.35, 1.2)
+end)
+
 local resetBtn = Instance.new("TextButton")
 resetBtn.Size = UDim2.new(0, 36, 0, 36)
 resetBtn.Position = UDim2.new(1, -54, 0, 16)
@@ -84,8 +125,52 @@ resetBtn.Font = Enum.Font.GothamBold
 resetBtn.Parent = mainFrame
 
 local resetCorner = Instance.new("UICorner")
-resetCorner.CornerRadius = UDim.new(0, 10)
+resetCorner.CornerRadius = UDim2.new(0, 10)
 resetCorner.Parent = resetBtn
+
+-- Fitur geser (drag) panel utama
+do
+	local dragging = false
+	local dragInput = nil
+	local dragStart = nil
+	local startPos = nil
+
+	local function updateDrag(input)
+		local delta = input.Position - dragStart
+		mainFrame.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+
+	mainFrame.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			dragStart = input.Position
+			startPos = mainFrame.Position
+
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					dragging = false
+				end
+			end)
+		end
+	end)
+
+	mainFrame.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+			dragInput = input
+		end
+	end)
+
+	UserInputService.InputChanged:Connect(function(input)
+		if dragging and input == dragInput then
+			updateDrag(input)
+		end
+	end)
+end
 
 -- Section: COLOR ROLL (4)
 local rollHeader = Instance.new("TextLabel")
@@ -132,7 +217,7 @@ for i = 1, 4 do
 	slot.Parent = diceContainer
 
 	local slotCorner = Instance.new("UICorner")
-	slotCorner.CornerRadius = UDim.new(0, 14)
+	slotCorner.CornerRadius = UDim2.new(0, 14)
 	slotCorner.Parent = slot
 
 	local btn = Instance.new("TextButton")
@@ -145,7 +230,7 @@ for i = 1, 4 do
 	btn.Parent = slot
 
 	local btnCorner = Instance.new("UICorner")
-	btnCorner.CornerRadius = UDim.new(0, 12)
+	btnCorner.CornerRadius = UDim2.new(0, 12)
 	btnCorner.Parent = btn
 
 	local lbl = Instance.new("TextLabel")
@@ -181,8 +266,53 @@ predictBtn.Font = Enum.Font.GothamBold
 predictBtn.Parent = mainFrame
 
 local predictCorner = Instance.new("UICorner")
-predictCorner.CornerRadius = UDim.new(0, 12)
+predictCorner.CornerRadius = UDim2.new(0, 12)
 predictCorner.Parent = predictBtn
+
+-- Efek sentuhan "START..." saat PREDICT ditekan
+local startTouchLabel = Instance.new("TextLabel")
+startTouchLabel.Size = UDim2.new(0, 120, 0, 24)
+startTouchLabel.Position = UDim2.new(0.5, -60, 0, 196)
+startTouchLabel.BackgroundColor3 = Color3.fromRGB(38, 38, 52)
+startTouchLabel.BackgroundTransparency = 1
+startTouchLabel.Text = "START..."
+startTouchLabel.TextColor3 = Color3.fromRGB(255, 240, 130)
+startTouchLabel.TextTransparency = 1
+startTouchLabel.TextSize = 12
+startTouchLabel.Font = Enum.Font.GothamBold
+startTouchLabel.ZIndex = 10
+startTouchLabel.Parent = mainFrame
+
+local startTouchCorner = Instance.new("UICorner")
+startTouchCorner.CornerRadius = UDim2.new(0, 8)
+startTouchCorner.Parent = startTouchLabel
+
+local function playStartTouchEffect()
+	startTouchLabel.Position = UDim2.new(0.5, -60, 0, 198)
+	startTouchLabel.BackgroundTransparency = 0.15
+	startTouchLabel.TextTransparency = 0
+
+	local pressTween = TweenService:Create(
+		predictBtn,
+		TweenInfo.new(0.09, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ Size = UDim2.new(1, -44, 0, 42), Position = UDim2.new(0, 22, 0, 224) }
+	)
+	pressTween:Play()
+	pressTween.Completed:Connect(function()
+		TweenService:Create(
+			predictBtn,
+			TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ Size = UDim2.new(1, -36, 0, 46), Position = UDim2.new(0, 18, 0, 222) }
+		):Play()
+	end)
+
+	local floatTween = TweenService:Create(
+		startTouchLabel,
+		TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ Position = UDim2.new(0.5, -60, 0, 184), BackgroundTransparency = 1, TextTransparency = 1 }
+	)
+	floatTween:Play()
+end
 
 -- Kartu TOP PREDICTION
 local predCard = Instance.new("Frame")
@@ -192,7 +322,7 @@ predCard.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
 predCard.Parent = mainFrame
 
 local predCorner = Instance.new("UICorner")
-predCorner.CornerRadius = UDim.new(0, 14)
+predCorner.CornerRadius = UDim2.new(0, 14)
 predCorner.Parent = predCard
 
 local topPredTitle = Instance.new("TextLabel")
@@ -217,7 +347,7 @@ scoreBadge.Font = Enum.Font.GothamBold
 scoreBadge.Parent = predCard
 
 local badgeCorner = Instance.new("UICorner")
-badgeCorner.CornerRadius = UDim.new(0, 8)
+badgeCorner.CornerRadius = UDim2.new(0, 8)
 badgeCorner.Parent = scoreBadge
 
 local predSwatch = Instance.new("Frame")
@@ -227,7 +357,7 @@ predSwatch.BackgroundColor3 = COLORS[1].color
 predSwatch.Parent = predCard
 
 local swatchCorner = Instance.new("UICorner")
-swatchCorner.CornerRadius = UDim.new(0, 10)
+swatchCorner.CornerRadius = UDim2.new(0, 10)
 swatchCorner.Parent = predSwatch
 
 local predDot = Instance.new("TextLabel")
@@ -272,7 +402,7 @@ statsBtn.Font = Enum.Font.GothamMedium
 statsBtn.Parent = predCard
 
 local statsCorner = Instance.new("UICorner")
-statsCorner.CornerRadius = UDim.new(0, 10)
+statsCorner.CornerRadius = UDim2.new(0, 10)
 statsCorner.Parent = statsBtn
 
 -- Kontrol Step (-10, -1, STEP, +1, +10)
@@ -283,7 +413,7 @@ stepCard.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
 stepCard.Parent = mainFrame
 
 local stepCorner = Instance.new("UICorner")
-stepCorner.CornerRadius = UDim.new(0, 14)
+stepCorner.CornerRadius = UDim2.new(0, 14)
 stepCorner.Parent = stepCard
 
 local stepValueLabel = Instance.new("TextLabel")
@@ -318,7 +448,7 @@ local function makeStepBtn(text, xPos, delta)
 	b.Parent = stepCard
 
 	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, 10)
+	c.CornerRadius = UDim2.new(0, 10)
 	c.Parent = b
 
 	b.MouseButton1Click:Connect(function()
@@ -409,15 +539,44 @@ local function updatePrediction()
 	scoreBadge.Text = string.format("MODEL SCORE %d%%", scorePercent)
 end
 
--- Klik PREDICT: catat roll saat ini ke riwayat & update prediksi
+-- Klik PREDICT: efek sentuhan START..., RNG rolling warna, lalu catat & update prediksi
 predictBtn.MouseButton1Click:Connect(function()
+	if isRolling then
+		return
+	end
+	isRolling = true
+
+	playStartTouchEffect()
+	predictBtn.Text = "START..."
+
 	local snapshot = { currentRoll[1], currentRoll[2], currentRoll[3], currentRoll[4] }
 	table.insert(history, snapshot)
-	updatePrediction()
+
+	task.spawn(function()
+		local spinSteps = 14
+		for step = 1, spinSteps do
+			local rngColor = COLORS[math.random(1, #COLORS)]
+			predSwatch.BackgroundColor3 = rngColor.color
+			predColorName.Text = rngColor.name
+			predColorName.TextColor3 = rngColor.color
+			scoreBadge.Text = string.format("RNG ROLL %d%%", math.random(15, 99))
+
+			-- Makin lama makin melambat biar terasa hoki-hokian
+			local delayTime = 0.04 + (step / spinSteps) * 0.06
+			task.wait(delayTime)
+		end
+
+		updatePrediction()
+		predictBtn.Text = "PREDICT"
+		isRolling = false
+	end)
 end)
 
 -- Klik Reset: hapus riwayat
 resetBtn.MouseButton1Click:Connect(function()
+	if isRolling then
+		return
+	end
 	history = {}
 	stepOffset = 1
 	stepValueLabel.Text = "1"
