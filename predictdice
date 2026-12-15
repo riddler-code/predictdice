@@ -1,0 +1,441 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Bersihkan GUI lama jika ada
+local oldGui = playerGui:FindFirstChild("DicePredictorGui")
+if oldGui then
+	oldGui:Destroy()
+end
+
+-- Palet warna (6 warna seperti "6-Color Local Engine")
+local COLORS = {
+	{ name = "Blue",   color = Color3.fromRGB(24, 119, 242) },
+	{ name = "Orange", color = Color3.fromRGB(234, 88, 12) },
+	{ name = "Green",  color = Color3.fromRGB(34, 197, 94) },
+	{ name = "Red",    color = Color3.fromRGB(239, 68, 68) },
+	{ name = "Purple", color = Color3.fromRGB(168, 85, 247) },
+	{ name = "Yellow", color = Color3.fromRGB(234, 179, 8) },
+}
+
+-- State lokal
+local currentRoll = {1, 1, 1, 2} -- Index warna untuk 4 dadu (Blue, Blue, Blue, Orange)
+local history = {}              -- Menyimpan riwayat roll { {1,1,1,2}, ... }
+local stepOffset = 1
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "DicePredictorGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 380, 0, 540)
+mainFrame.Position = UDim2.new(0.5, -190, 0.5, -270)
+mainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 18)
+mainCorner.Parent = mainFrame
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(55, 55, 72)
+stroke.Thickness = 1
+stroke.Parent = mainFrame
+
+-- Header
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Size = UDim2.new(1, -70, 0, 28)
+titleLabel.Position = UDim2.new(0, 18, 0, 14)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "Dice Predictor  •"
+titleLabel.TextColor3 = Color3.fromRGB(245, 245, 250)
+titleLabel.TextSize = 20
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+titleLabel.Parent = mainFrame
+
+local subLabel = Instance.new("TextLabel")
+subLabel.Size = UDim2.new(1, -36, 0, 18)
+subLabel.Position = UDim2.new(0, 18, 0, 42)
+subLabel.BackgroundTransparency = 1
+subLabel.Text = "COLOR ANALYSIS • DICE EDITION"
+subLabel.TextColor3 = Color3.fromRGB(140, 140, 160)
+subLabel.TextSize = 11
+subLabel.Font = Enum.Font.GothamMedium
+subLabel.TextXAlignment = Enum.TextXAlignment.Left
+subLabel.Parent = mainFrame
+
+local resetBtn = Instance.new("TextButton")
+resetBtn.Size = UDim2.new(0, 36, 0, 36)
+resetBtn.Position = UDim2.new(1, -54, 0, 16)
+resetBtn.BackgroundColor3 = Color3.fromRGB(32, 32, 42)
+resetBtn.Text = "↻"
+resetBtn.TextColor3 = Color3.fromRGB(220, 220, 235)
+resetBtn.TextSize = 20
+resetBtn.Font = Enum.Font.GothamBold
+resetBtn.Parent = mainFrame
+
+local resetCorner = Instance.new("UICorner")
+resetCorner.CornerRadius = UDim.new(0, 10)
+resetCorner.Parent = resetBtn
+
+-- Section: COLOR ROLL (4)
+local rollHeader = Instance.new("TextLabel")
+rollHeader.Size = UDim2.new(0.5, 0, 0, 20)
+rollHeader.Position = UDim2.new(0, 18, 0, 78)
+rollHeader.BackgroundTransparency = 1
+rollHeader.Text = "COLOR ROLL (4)"
+rollHeader.TextColor3 = Color3.fromRGB(150, 150, 170)
+rollHeader.TextSize = 11
+rollHeader.Font = Enum.Font.GothamBold
+rollHeader.TextXAlignment = Enum.TextXAlignment.Left
+rollHeader.Parent = mainFrame
+
+local tapHint = Instance.new("TextLabel")
+tapHint.Size = UDim2.new(0.5, -18, 0, 20)
+tapHint.Position = UDim2.new(0.5, 0, 0, 78)
+tapHint.BackgroundTransparency = 1
+tapHint.Text = "Tap dice to cycle"
+tapHint.TextColor3 = Color3.fromRGB(130, 130, 150)
+tapHint.TextSize = 11
+tapHint.Font = Enum.Font.Gotham
+tapHint.TextXAlignment = Enum.TextXAlignment.Right
+tapHint.Parent = mainFrame
+
+local diceContainer = Instance.new("Frame")
+diceContainer.Size = UDim2.new(1, -36, 0, 105)
+diceContainer.Position = UDim2.new(0, 18, 0, 104)
+diceContainer.BackgroundTransparency = 1
+diceContainer.Parent = mainFrame
+
+local diceLayout = Instance.new("UIListLayout")
+diceLayout.FillDirection = Enum.FillDirection.Horizontal
+diceLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+diceLayout.Padding = UDim.new(0, 10)
+diceLayout.Parent = diceContainer
+
+local diceButtons = {}
+local diceLabels = {}
+
+for i = 1, 4 do
+	local slot = Instance.new("Frame")
+	slot.Size = UDim2.new(0, 76, 0, 102)
+	slot.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
+	slot.Parent = diceContainer
+
+	local slotCorner = Instance.new("UICorner")
+	slotCorner.CornerRadius = UDim.new(0, 14)
+	slotCorner.Parent = slot
+
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(0, 56, 0, 56)
+	btn.Position = UDim2.new(0.5, -28, 0, 10)
+	btn.Text = "•"
+	btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	btn.TextSize = 26
+	btn.Font = Enum.Font.GothamBold
+	btn.Parent = slot
+
+	local btnCorner = Instance.new("UICorner")
+	btnCorner.CornerRadius = UDim.new(0, 12)
+	btnCorner.Parent = btn
+
+	local lbl = Instance.new("TextLabel")
+	lbl.Size = UDim2.new(1, 0, 0, 20)
+	lbl.Position = UDim2.new(0, 0, 0, 74)
+	lbl.BackgroundTransparency = 1
+	lbl.TextColor3 = Color3.fromRGB(210, 210, 225)
+	lbl.TextSize = 12
+	lbl.Font = Enum.Font.GothamMedium
+	lbl.Parent = slot
+
+	btn.MouseButton1Click:Connect(function()
+		currentRoll[i] = (currentRoll[i] % #COLORS) + 1
+		-- Refresh tampilan dadu
+		local c = COLORS[currentRoll[i]]
+		btn.BackgroundColor3 = c.color
+		lbl.Text = c.name
+	end)
+
+	diceButtons[i] = btn
+	diceLabels[i] = lbl
+end
+
+-- Tombol PREDICT
+local predictBtn = Instance.new("TextButton")
+predictBtn.Size = UDim2.new(1, -36, 0, 46)
+predictBtn.Position = UDim2.new(0, 18, 0, 222)
+predictBtn.BackgroundColor3 = Color3.fromRGB(186, 224, 255)
+predictBtn.Text = "PREDICT"
+predictBtn.TextColor3 = Color3.fromRGB(15, 23, 42)
+predictBtn.TextSize = 15
+predictBtn.Font = Enum.Font.GothamBold
+predictBtn.Parent = mainFrame
+
+local predictCorner = Instance.new("UICorner")
+predictCorner.CornerRadius = UDim.new(0, 12)
+predictCorner.Parent = predictBtn
+
+-- Kartu TOP PREDICTION
+local predCard = Instance.new("Frame")
+predCard.Size = UDim2.new(1, -36, 0, 115)
+predCard.Position = UDim2.new(0, 18, 0, 282)
+predCard.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
+predCard.Parent = mainFrame
+
+local predCorner = Instance.new("UICorner")
+predCorner.CornerRadius = UDim.new(0, 14)
+predCorner.Parent = predCard
+
+local topPredTitle = Instance.new("TextLabel")
+topPredTitle.Size = UDim2.new(0.5, 0, 0, 18)
+topPredTitle.Position = UDim2.new(0, 14, 0, 12)
+topPredTitle.BackgroundTransparency = 1
+topPredTitle.Text = "TOP PREDICTION"
+topPredTitle.TextColor3 = Color3.fromRGB(145, 145, 165)
+topPredTitle.TextSize = 11
+topPredTitle.Font = Enum.Font.GothamBold
+topPredTitle.TextXAlignment = Enum.TextXAlignment.Left
+topPredTitle.Parent = predCard
+
+local scoreBadge = Instance.new("TextLabel")
+scoreBadge.Size = UDim2.new(0, 155, 0, 24)
+scoreBadge.Position = UDim2.new(1, -169, 0, 10)
+scoreBadge.BackgroundColor3 = Color3.fromRGB(58, 24, 38)
+scoreBadge.Text = "MODEL SCORE 0%"
+scoreBadge.TextColor3 = Color3.fromRGB(251, 113, 133)
+scoreBadge.TextSize = 11
+scoreBadge.Font = Enum.Font.GothamBold
+scoreBadge.Parent = predCard
+
+local badgeCorner = Instance.new("UICorner")
+badgeCorner.CornerRadius = UDim.new(0, 8)
+badgeCorner.Parent = scoreBadge
+
+local predSwatch = Instance.new("Frame")
+predSwatch.Size = UDim2.new(0, 44, 0, 44)
+predSwatch.Position = UDim2.new(0, 14, 0, 46)
+predSwatch.BackgroundColor3 = COLORS[1].color
+predSwatch.Parent = predCard
+
+local swatchCorner = Instance.new("UICorner")
+swatchCorner.CornerRadius = UDim.new(0, 10)
+swatchCorner.Parent = predSwatch
+
+local predDot = Instance.new("TextLabel")
+predDot.Size = UDim2.new(1, 0, 1, 0)
+predDot.BackgroundTransparency = 1
+predDot.Text = "•"
+predDot.TextColor3 = Color3.fromRGB(255, 255, 255)
+predDot.TextSize = 22
+predDot.Font = Enum.Font.GothamBold
+predDot.Parent = predSwatch
+
+local predColorName = Instance.new("TextLabel")
+predColorName.Size = UDim2.new(0, 150, 0, 24)
+predColorName.Position = UDim2.new(0, 68, 0, 44)
+predColorName.BackgroundTransparency = 1
+predColorName.Text = "Blue"
+predColorName.TextColor3 = Color3.fromRGB(96, 165, 250)
+predColorName.TextSize = 18
+predColorName.Font = Enum.Font.GothamBold
+predColorName.TextXAlignment = Enum.TextXAlignment.Left
+predColorName.Parent = predCard
+
+local predSub = Instance.new("TextLabel")
+predSub.Size = UDim2.new(0, 180, 0, 18)
+predSub.Position = UDim2.new(0, 68, 0, 68)
+predSub.BackgroundTransparency = 1
+predSub.Text = "From 0 recorded rolls"
+predSub.TextColor3 = Color3.fromRGB(150, 150, 170)
+predSub.TextSize = 12
+predSub.Font = Enum.Font.Gotham
+predSub.TextXAlignment = Enum.TextXAlignment.Left
+predSub.Parent = predCard
+
+local statsBtn = Instance.new("TextButton")
+statsBtn.Size = UDim2.new(0, 96, 0, 30)
+statsBtn.Position = UDim2.new(1, -110, 0, 54)
+statsBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
+statsBtn.Text = "Local Stats"
+statsBtn.TextColor3 = Color3.fromRGB(215, 215, 230)
+statsBtn.TextSize = 12
+statsBtn.Font = Enum.Font.GothamMedium
+statsBtn.Parent = predCard
+
+local statsCorner = Instance.new("UICorner")
+statsCorner.CornerRadius = UDim.new(0, 10)
+statsCorner.Parent = statsBtn
+
+-- Kontrol Step (-10, -1, STEP, +1, +10)
+local stepCard = Instance.new("Frame")
+stepCard.Size = UDim2.new(1, -36, 0, 64)
+stepCard.Position = UDim2.new(0, 18, 0, 412)
+stepCard.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
+stepCard.Parent = mainFrame
+
+local stepCorner = Instance.new("UICorner")
+stepCorner.CornerRadius = UDim.new(0, 14)
+stepCorner.Parent = stepCard
+
+local stepValueLabel = Instance.new("TextLabel")
+stepValueLabel.Size = UDim2.new(0, 70, 0, 26)
+stepValueLabel.Position = UDim2.new(0.5, -35, 0, 8)
+stepValueLabel.BackgroundTransparency = 1
+stepValueLabel.Text = tostring(stepOffset)
+stepValueLabel.TextColor3 = Color3.fromRGB(240, 240, 250)
+stepValueLabel.TextSize = 18
+stepValueLabel.Font = Enum.Font.GothamBold
+stepValueLabel.Parent = stepCard
+
+local stepTitleLabel = Instance.new("TextLabel")
+stepTitleLabel.Size = UDim2.new(0, 70, 0, 16)
+stepTitleLabel.Position = UDim2.new(0.5, -35, 0, 36)
+stepTitleLabel.BackgroundTransparency = 1
+stepTitleLabel.Text = "STEP"
+stepTitleLabel.TextColor3 = Color3.fromRGB(140, 140, 160)
+stepTitleLabel.TextSize = 10
+stepTitleLabel.Font = Enum.Font.GothamBold
+stepTitleLabel.Parent = stepCard
+
+local function makeStepBtn(text, xPos, delta)
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(0, 52, 0, 38)
+	b.Position = UDim2.new(0, xPos, 0.5, -19)
+	b.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
+	b.Text = text
+	b.TextColor3 = Color3.fromRGB(220, 220, 235)
+	b.TextSize = 13
+	b.Font = Enum.Font.GothamBold
+	b.Parent = stepCard
+
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 10)
+	c.Parent = b
+
+	b.MouseButton1Click:Connect(function()
+		stepOffset = math.max(1, stepOffset + delta)
+		stepValueLabel.Text = tostring(stepOffset)
+	end)
+end
+
+makeStepBtn("-10", 14, -10)
+makeStepBtn("-1", 74, -1)
+makeStepBtn("+1", 218, 1)
+makeStepBtn("+10", 278, 10)
+
+-- Footer
+local footerLeft = Instance.new("TextLabel")
+footerLeft.Size = UDim2.new(0.55, 0, 0, 24)
+footerLeft.Position = UDim2.new(0, 18, 1, -34)
+footerLeft.BackgroundTransparency = 1
+footerLeft.Text = "Rolls: 0 • Dice: 0"
+footerLeft.TextColor3 = Color3.fromRGB(130, 130, 150)
+footerLeft.TextSize = 12
+footerLeft.Font = Enum.Font.Gotham
+footerLeft.TextXAlignment = Enum.TextXAlignment.Left
+footerLeft.Parent = mainFrame
+
+local footerRight = Instance.new("TextLabel")
+footerRight.Size = UDim2.new(0.45, -18, 0, 24)
+footerRight.Position = UDim2.new(0.55, 0, 1, -34)
+footerRight.BackgroundTransparency = 1
+footerRight.Text = "6-Color Local Engine"
+footerRight.TextColor3 = Color3.fromRGB(130, 130, 150)
+footerRight.TextSize = 12
+footerRight.Font = Enum.Font.Gotham
+footerRight.TextXAlignment = Enum.TextXAlignment.Right
+footerRight.Parent = mainFrame
+
+-- Fungsi refresh tampilan dadu
+local function refreshDiceUI()
+	for i = 1, 4 do
+		local c = COLORS[currentRoll[i]]
+		diceButtons[i].BackgroundColor3 = c.color
+		diceLabels[i].Text = c.name
+	end
+end
+
+-- Fungsi hitung prediksi berbasis frekuensi riwayat lokal + step
+local function updatePrediction()
+	local totalRolls = #history
+	local totalDice = totalRolls * 4
+	footerLeft.Text = string.format("Rolls: %d • Dice: %d", totalRolls, totalDice)
+	predSub.Text = string.format("From %d recorded rolls", totalRolls)
+
+	if totalRolls == 0 then
+		scoreBadge.Text = "MODEL SCORE 0%"
+		return
+	end
+
+	local counts = {}
+	for idx = 1, #COLORS do
+		counts[idx] = 0
+	end
+
+	-- Beri bobot lebih pada roll terbaru & pengaruh step
+	local startIdx = math.max(1, totalRolls - (stepOffset * 5) + 1)
+	local totalWeight = 0
+
+	for rIdx = startIdx, totalRolls do
+		local weight = 1 + ((rIdx - startIdx + 1) / math.max(1, stepOffset))
+		for _, colorIdx in ipairs(history[rIdx]) do
+			counts[colorIdx] += weight
+			totalWeight += weight
+		end
+	end
+
+	local bestIdx = 1
+	for idx = 2, #COLORS do
+		if counts[idx] > counts[bestIdx] then
+			bestIdx = idx
+		end
+	end
+
+	local bestColor = COLORS[bestIdx]
+	local scorePercent = math.clamp(math.round((counts[bestIdx] / math.max(1, totalWeight)) * 100), 1, 99)
+
+	predSwatch.BackgroundColor3 = bestColor.color
+	predColorName.Text = bestColor.name
+	predColorName.TextColor3 = bestColor.color
+	scoreBadge.Text = string.format("MODEL SCORE %d%%", scorePercent)
+end
+
+-- Klik PREDICT: catat roll saat ini ke riwayat & update prediksi
+predictBtn.MouseButton1Click:Connect(function()
+	local snapshot = { currentRoll[1], currentRoll[2], currentRoll[3], currentRoll[4] }
+	table.insert(history, snapshot)
+	updatePrediction()
+end)
+
+-- Klik Reset: hapus riwayat
+resetBtn.MouseButton1Click:Connect(function()
+	history = {}
+	stepOffset = 1
+	stepValueLabel.Text = "1"
+	predSwatch.BackgroundColor3 = COLORS[1].color
+	predColorName.Text = COLORS[1].name
+	predColorName.TextColor3 = COLORS[1].color
+	updatePrediction()
+end)
+
+-- Klik Local Stats: tampilkan ringkasan di Output
+statsBtn.MouseButton1Click:Connect(function()
+	print("=== Local Stats (Recorded Rolls: " .. #history .. ") ===")
+	local totals = {}
+	for i, c in ipairs(COLORS) do totals[i] = 0 end
+	for _, r in ipairs(history) do
+		for _, cIdx in ipairs(r) do
+			totals[cIdx] += 1
+		end
+	end
+	for i, c in ipairs(COLORS) do
+		print(string.format("- %s: %d", c.name, totals[i]))
+	end
+end)
+
+refreshDiceUI()
+updatePrediction()
