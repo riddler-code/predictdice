@@ -5,26 +5,55 @@ local CoreGui = game:GetService("CoreGui")
 
 local player = Players.LocalPlayer
 
-local function getGuiContainer()
-	local guiParent = nil
+local function attachGui(gui)
+	local ok = false
 	pcall(function()
-		if player then
-			guiParent = player:FindFirstChildOfClass("PlayerGui") or player:WaitForChild("PlayerGui", 3)
+		if gethui then
+			gui.Parent = gethui()
+			ok = true
 		end
 	end)
-	if guiParent then
-		return guiParent
+	if ok then
+		return true
 	end
-	return CoreGui
-end
 
-local targetGuiParent = getGuiContainer()
+	pcall(function()
+		if player then
+			local pg = player:FindFirstChildOfClass("PlayerGui") or player:WaitForChild("PlayerGui", 3)
+			if pg then
+				gui.Parent = pg
+				ok = true
+			end
+		end
+	end)
+	if ok then
+		return true
+	end
+
+	pcall(function()
+		gui.Parent = CoreGui
+		ok = true
+	end)
+	return ok
+end
 
 -- Bersihkan GUI lama jika ada
 pcall(function()
-	local oldGui = targetGuiParent:FindFirstChild("DicePredictorGui")
-	if oldGui then
-		oldGui:Destroy()
+	if gethui then
+		local h = gethui()
+		if h and h:FindFirstChild("DicePredictorGui") then
+			h.DicePredictorGui:Destroy()
+		end
+	end
+end)
+pcall(function()
+	if player and player:FindFirstChild("PlayerGui") and player.PlayerGui:FindFirstChild("DicePredictorGui") then
+		player.PlayerGui.DicePredictorGui:Destroy()
+	end
+end)
+pcall(function()
+	if CoreGui:FindFirstChild("DicePredictorGui") then
+		CoreGui.DicePredictorGui:Destroy()
 	end
 end)
 
@@ -52,15 +81,7 @@ local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "DicePredictorGui"
 screenGui.ResetOnSpawn = false
 screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-
-local attached = pcall(function()
-	screenGui.Parent = targetGuiParent
-end)
-if not attached then
-	pcall(function()
-		screenGui.Parent = CoreGui
-	end)
-end
+screenGui.DisplayOrder = 999
 
 -- Tombol kecil saat GUI disembunyikan
 local toggleShowBtn = Instance.new("TextButton")
@@ -68,6 +89,7 @@ toggleShowBtn.Name = "ToggleShowBtn"
 toggleShowBtn.Size = UDim2.new(0, 50, 0, 22)
 toggleShowBtn.Position = UDim2.new(0, 10, 0.5, -11)
 toggleShowBtn.BackgroundColor3 = Color3.fromRGB(24, 24, 32)
+toggleShowBtn.BorderSizePixel = 0
 toggleShowBtn.Text = "Dice"
 toggleShowBtn.TextColor3 = Color3.fromRGB(245, 245, 250)
 toggleShowBtn.TextSize = 10
@@ -76,7 +98,7 @@ toggleShowBtn.Visible = false
 toggleShowBtn.Parent = screenGui
 
 local toggleShowCorner = Instance.new("UICorner")
-toggleShowCorner.CornerRadius = UDim2.new(0, 7)
+toggleShowCorner.CornerRadius = UDim.new(0, 7)
 toggleShowCorner.Parent = toggleShowBtn
 
 local mainFrame = Instance.new("Frame")
@@ -85,16 +107,12 @@ mainFrame.Size = UDim2.new(0, 190, 0, 270)
 mainFrame.Position = UDim2.new(0.5, -95, 0.5, -135)
 mainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
 mainFrame.BorderSizePixel = 0
+mainFrame.Visible = true
 mainFrame.Parent = screenGui
 
 local mainCorner = Instance.new("UICorner")
-mainCorner.CornerRadius = UDim2.new(0, 11)
+mainCorner.CornerRadius = UDim.new(0, 11)
 mainCorner.Parent = mainFrame
-
-local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(55, 55, 72)
-stroke.Thickness = 1
-stroke.Parent = mainFrame
 
 -- Header
 local titleLabel = Instance.new("TextLabel")
@@ -124,6 +142,7 @@ local shrinkBtn = Instance.new("TextButton")
 shrinkBtn.Size = UDim2.new(0, 18, 0, 18)
 shrinkBtn.Position = UDim2.new(1, -66, 0, 8)
 shrinkBtn.BackgroundColor3 = Color3.fromRGB(32, 32, 42)
+shrinkBtn.BorderSizePixel = 0
 shrinkBtn.Text = "-"
 shrinkBtn.TextColor3 = Color3.fromRGB(220, 220, 235)
 shrinkBtn.TextSize = 12
@@ -131,13 +150,14 @@ shrinkBtn.Font = Enum.Font.GothamBold
 shrinkBtn.Parent = mainFrame
 
 local shrinkCorner = Instance.new("UICorner")
-shrinkCorner.CornerRadius = UDim2.new(0, 5)
+shrinkCorner.CornerRadius = UDim.new(0, 5)
 shrinkCorner.Parent = shrinkBtn
 
 local hideBtn = Instance.new("TextButton")
 hideBtn.Size = UDim2.new(0, 18, 0, 18)
 hideBtn.Position = UDim2.new(1, -46, 0, 8)
 hideBtn.BackgroundColor3 = Color3.fromRGB(48, 26, 34)
+hideBtn.BorderSizePixel = 0
 hideBtn.Text = "x"
 hideBtn.TextColor3 = Color3.fromRGB(251, 113, 133)
 hideBtn.TextSize = 10
@@ -145,13 +165,14 @@ hideBtn.Font = Enum.Font.GothamBold
 hideBtn.Parent = mainFrame
 
 local hideCorner = Instance.new("UICorner")
-hideCorner.CornerRadius = UDim2.new(0, 5)
+hideCorner.CornerRadius = UDim.new(0, 5)
 hideCorner.Parent = hideBtn
 
 local resetBtn = Instance.new("TextButton")
 resetBtn.Size = UDim2.new(0, 18, 0, 18)
 resetBtn.Position = UDim2.new(1, -26, 0, 8)
 resetBtn.BackgroundColor3 = Color3.fromRGB(32, 32, 42)
+resetBtn.BorderSizePixel = 0
 resetBtn.Text = "↻"
 resetBtn.TextColor3 = Color3.fromRGB(220, 220, 235)
 resetBtn.TextSize = 11
@@ -159,7 +180,7 @@ resetBtn.Font = Enum.Font.GothamBold
 resetBtn.Parent = mainFrame
 
 local resetCorner = Instance.new("UICorner")
-resetCorner.CornerRadius = UDim2.new(0, 5)
+resetCorner.CornerRadius = UDim.new(0, 5)
 resetCorner.Parent = resetBtn
 
 local isMini = false
@@ -270,15 +291,17 @@ for i = 1, 4 do
 	local slot = Instance.new("Frame")
 	slot.Size = UDim2.new(0, 40, 0, 48)
 	slot.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
+	slot.BorderSizePixel = 0
 	slot.Parent = diceContainer
 
 	local slotCorner = Instance.new("UICorner")
-	slotCorner.CornerRadius = UDim2.new(0, 7)
+	slotCorner.CornerRadius = UDim.new(0, 7)
 	slotCorner.Parent = slot
 
 	local btn = Instance.new("TextButton")
 	btn.Size = UDim2.new(0, 26, 0, 26)
 	btn.Position = UDim2.new(0.5, -13, 0, 4)
+	btn.BorderSizePixel = 0
 	btn.Text = "•"
 	btn.TextColor3 = Color3.fromRGB(255, 255, 255)
 	btn.TextSize = 13
@@ -286,7 +309,7 @@ for i = 1, 4 do
 	btn.Parent = slot
 
 	local btnCorner = Instance.new("UICorner")
-	btnCorner.CornerRadius = UDim2.new(0, 6)
+	btnCorner.CornerRadius = UDim.new(0, 6)
 	btnCorner.Parent = btn
 
 	local lbl = Instance.new("TextLabel")
@@ -314,6 +337,7 @@ local predictBtn = Instance.new("TextButton")
 predictBtn.Size = UDim2.new(1, -16, 0, 22)
 predictBtn.Position = UDim2.new(0, 8, 0, 105)
 predictBtn.BackgroundColor3 = Color3.fromRGB(186, 224, 255)
+predictBtn.BorderSizePixel = 0
 predictBtn.Text = "PREDICT"
 predictBtn.TextColor3 = Color3.fromRGB(15, 23, 42)
 predictBtn.TextSize = 9
@@ -321,7 +345,7 @@ predictBtn.Font = Enum.Font.GothamBold
 predictBtn.Parent = mainFrame
 
 local predictCorner = Instance.new("UICorner")
-predictCorner.CornerRadius = UDim2.new(0, 7)
+predictCorner.CornerRadius = UDim.new(0, 7)
 predictCorner.Parent = predictBtn
 
 -- Efek sentuhan "START..." saat PREDICT ditekan
@@ -329,6 +353,7 @@ local startTouchLabel = Instance.new("TextLabel")
 startTouchLabel.Size = UDim2.new(0, 68, 0, 14)
 startTouchLabel.Position = UDim2.new(0.5, -34, 0, 90)
 startTouchLabel.BackgroundColor3 = Color3.fromRGB(38, 38, 52)
+startTouchLabel.BorderSizePixel = 0
 startTouchLabel.BackgroundTransparency = 1
 startTouchLabel.Text = "START..."
 startTouchLabel.TextColor3 = Color3.fromRGB(255, 240, 130)
@@ -339,7 +364,7 @@ startTouchLabel.ZIndex = 10
 startTouchLabel.Parent = mainFrame
 
 local startTouchCorner = Instance.new("UICorner")
-startTouchCorner.CornerRadius = UDim2.new(0, 5)
+startTouchCorner.CornerRadius = UDim.new(0, 5)
 startTouchCorner.Parent = startTouchLabel
 
 local function playStartTouchEffect()
@@ -374,10 +399,11 @@ local predCard = Instance.new("Frame")
 predCard.Size = UDim2.new(1, -16, 0, 62)
 predCard.Position = UDim2.new(0, 8, 0, 134)
 predCard.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
+predCard.BorderSizePixel = 0
 predCard.Parent = mainFrame
 
 local predCorner = Instance.new("UICorner")
-predCorner.CornerRadius = UDim2.new(0, 8)
+predCorner.CornerRadius = UDim.new(0, 8)
 predCorner.Parent = predCard
 
 local topPredTitle = Instance.new("TextLabel")
@@ -395,6 +421,7 @@ local nextBadge = Instance.new("TextLabel")
 nextBadge.Size = UDim2.new(0, 82, 0, 13)
 nextBadge.Position = UDim2.new(1, -89, 0, 4)
 nextBadge.BackgroundColor3 = Color3.fromRGB(58, 24, 38)
+nextBadge.BorderSizePixel = 0
 nextBadge.Text = "NEXT #1"
 nextBadge.TextColor3 = Color3.fromRGB(251, 113, 133)
 nextBadge.TextSize = 6
@@ -402,17 +429,18 @@ nextBadge.Font = Enum.Font.GothamBold
 nextBadge.Parent = predCard
 
 local badgeCorner = Instance.new("UICorner")
-badgeCorner.CornerRadius = UDim2.new(0, 4)
+badgeCorner.CornerRadius = UDim.new(0, 4)
 badgeCorner.Parent = nextBadge
 
 local predSwatch = Instance.new("Frame")
 predSwatch.Size = UDim2.new(0, 22, 0, 22)
 predSwatch.Position = UDim2.new(0, 7, 0, 24)
 predSwatch.BackgroundColor3 = COLORS[1].color
+predSwatch.BorderSizePixel = 0
 predSwatch.Parent = predCard
 
 local swatchCorner = Instance.new("UICorner")
-swatchCorner.CornerRadius = UDim2.new(0, 5)
+swatchCorner.CornerRadius = UDim.new(0, 5)
 swatchCorner.Parent = predSwatch
 
 local predDot = Instance.new("TextLabel")
@@ -450,6 +478,7 @@ local statsBtn = Instance.new("TextButton")
 statsBtn.Size = UDim2.new(0, 46, 0, 16)
 statsBtn.Position = UDim2.new(1, -53, 0, 30)
 statsBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
+statsBtn.BorderSizePixel = 0
 statsBtn.Text = "Local Stats"
 statsBtn.TextColor3 = Color3.fromRGB(215, 215, 230)
 statsBtn.TextSize = 6
@@ -457,7 +486,7 @@ statsBtn.Font = Enum.Font.GothamMedium
 statsBtn.Parent = predCard
 
 local statsCorner = Instance.new("UICorner")
-statsCorner.CornerRadius = UDim2.new(0, 5)
+statsCorner.CornerRadius = UDim.new(0, 5)
 statsCorner.Parent = statsBtn
 
 -- Kontrol +1 Menang, -1 Kalah, dan SCORE (total menang - total kalah) di tengah bagian STEP
@@ -465,10 +494,11 @@ local stepCard = Instance.new("Frame")
 stepCard.Size = UDim2.new(1, -16, 0, 34)
 stepCard.Position = UDim2.new(0, 8, 0, 203)
 stepCard.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
+stepCard.BorderSizePixel = 0
 stepCard.Parent = mainFrame
 
 local stepCorner = Instance.new("UICorner")
-stepCorner.CornerRadius = UDim2.new(0, 8)
+stepCorner.CornerRadius = UDim.new(0, 8)
 stepCorner.Parent = stepCard
 
 local scoreValueLabel = Instance.new("TextLabel")
@@ -496,6 +526,7 @@ local function makeOutcomeBtn(text, xPos, onClickFn)
 	b.Size = UDim2.new(0, 42, 0, 20)
 	b.Position = UDim2.new(0, xPos, 0.5, -10)
 	b.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
+	b.BorderSizePixel = 0
 	b.Text = text
 	b.TextColor3 = Color3.fromRGB(220, 220, 235)
 	b.TextSize = 7
@@ -503,7 +534,7 @@ local function makeOutcomeBtn(text, xPos, onClickFn)
 	b.Parent = stepCard
 
 	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim2.new(0, 5)
+	c.CornerRadius = UDim.new(0, 5)
 	c.Parent = b
 
 	b.MouseButton1Click:Connect(onClickFn)
@@ -653,4 +684,4 @@ end)
 
 refreshDiceUI()
 updatePrediction()
-print("DicePredictor UI Ready")
+attachGui(screenGui)
