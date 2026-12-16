@@ -4,23 +4,29 @@ local TweenService = game:GetService("TweenService")
 local CoreGui = game:GetService("CoreGui")
 
 local player = Players.LocalPlayer
-local targetGuiParent = nil
 
-pcall(function()
-	if player then
-		targetGuiParent = player:FindFirstChildOfClass("PlayerGui") or player:WaitForChild("PlayerGui", 5)
+local function getGuiContainer()
+	local guiParent = nil
+	pcall(function()
+		if player then
+			guiParent = player:FindFirstChildOfClass("PlayerGui") or player:WaitForChild("PlayerGui", 3)
+		end
+	end)
+	if guiParent then
+		return guiParent
 	end
-end)
-
-if not targetGuiParent then
-	targetGuiParent = CoreGui
+	return CoreGui
 end
+
+local targetGuiParent = getGuiContainer()
 
 -- Bersihkan GUI lama jika ada
-local oldGui = targetGuiParent:FindFirstChild("DicePredictorGui")
-if oldGui then
-	oldGui:Destroy()
-end
+pcall(function()
+	local oldGui = targetGuiParent:FindFirstChild("DicePredictorGui")
+	if oldGui then
+		oldGui:Destroy()
+	end
+end)
 
 -- 6 warna (Biru, Merah, Oranye, Hijau, Ungu, Kuning) untuk 4 dadu
 local COLORS = {
@@ -46,7 +52,15 @@ local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "DicePredictorGui"
 screenGui.ResetOnSpawn = false
 screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-screenGui.Parent = targetGuiParent
+
+local attached = pcall(function()
+	screenGui.Parent = targetGuiParent
+end)
+if not attached then
+	pcall(function()
+		screenGui.Parent = CoreGui
+	end)
+end
 
 -- Tombol kecil saat GUI disembunyikan
 local toggleShowBtn = Instance.new("TextButton")
@@ -259,7 +273,7 @@ for i = 1, 4 do
 	slot.Parent = diceContainer
 
 	local slotCorner = Instance.new("UICorner")
-	slotCorner.CornerRadius = UDim.new(0, 7)
+	slotCorner.CornerRadius = UDim2.new(0, 7)
 	slotCorner.Parent = slot
 
 	local btn = Instance.new("TextButton")
@@ -272,7 +286,7 @@ for i = 1, 4 do
 	btn.Parent = slot
 
 	local btnCorner = Instance.new("UICorner")
-	btnCorner.CornerRadius = UDim.new(0, 6)
+	btnCorner.CornerRadius = UDim2.new(0, 6)
 	btnCorner.Parent = btn
 
 	local lbl = Instance.new("TextLabel")
@@ -307,7 +321,7 @@ predictBtn.Font = Enum.Font.GothamBold
 predictBtn.Parent = mainFrame
 
 local predictCorner = Instance.new("UICorner")
-predictCorner.CornerRadius = UDim.new(0, 7)
+predictCorner.CornerRadius = UDim2.new(0, 7)
 predictCorner.Parent = predictBtn
 
 -- Efek sentuhan "START..." saat PREDICT ditekan
@@ -325,7 +339,7 @@ startTouchLabel.ZIndex = 10
 startTouchLabel.Parent = mainFrame
 
 local startTouchCorner = Instance.new("UICorner")
-startTouchCorner.CornerRadius = UDim.new(0, 5)
+startTouchCorner.CornerRadius = UDim2.new(0, 5)
 startTouchCorner.Parent = startTouchLabel
 
 local function playStartTouchEffect()
@@ -363,7 +377,7 @@ predCard.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
 predCard.Parent = mainFrame
 
 local predCorner = Instance.new("UICorner")
-predCorner.CornerRadius = UDim.new(0, 8)
+predCorner.CornerRadius = UDim2.new(0, 8)
 predCorner.Parent = predCard
 
 local topPredTitle = Instance.new("TextLabel")
@@ -388,7 +402,7 @@ nextBadge.Font = Enum.Font.GothamBold
 nextBadge.Parent = predCard
 
 local badgeCorner = Instance.new("UICorner")
-badgeCorner.CornerRadius = UDim.new(0, 4)
+badgeCorner.CornerRadius = UDim2.new(0, 4)
 badgeCorner.Parent = nextBadge
 
 local predSwatch = Instance.new("Frame")
@@ -398,7 +412,7 @@ predSwatch.BackgroundColor3 = COLORS[1].color
 predSwatch.Parent = predCard
 
 local swatchCorner = Instance.new("UICorner")
-swatchCorner.CornerRadius = UDim.new(0, 5)
+swatchCorner.CornerRadius = UDim2.new(0, 5)
 swatchCorner.Parent = predSwatch
 
 local predDot = Instance.new("TextLabel")
@@ -454,7 +468,7 @@ stepCard.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
 stepCard.Parent = mainFrame
 
 local stepCorner = Instance.new("UICorner")
-stepCorner.CornerRadius = UDim.new(0, 8)
+stepCorner.CornerRadius = UDim2.new(0, 8)
 stepCorner.Parent = stepCard
 
 local scoreValueLabel = Instance.new("TextLabel")
@@ -639,3 +653,4 @@ end)
 
 refreshDiceUI()
 updatePrediction()
+print("DicePredictor UI Ready")
