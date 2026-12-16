@@ -68,7 +68,7 @@ toggleShowBtn.Visible = false
 toggleShowBtn.Parent = screenGui
 
 local toggleShowCorner = Instance.new("UICorner")
-toggleShowCorner.CornerRadius = UDim2.new(0, 7)
+toggleShowCorner.CornerRadius = UDim.new(0, 7)
 toggleShowCorner.Parent = toggleShowBtn
 
 local mainFrame = Instance.new("Frame")
@@ -80,7 +80,7 @@ mainFrame.BorderSizePixel = 0
 mainFrame.Parent = screenGui
 
 local mainCorner = Instance.new("UICorner")
-mainCorner.CornerRadius = UDim2.new(0, 11)
+mainCorner.CornerRadius = UDim.new(0, 11)
 mainCorner.Parent = mainFrame
 
 local stroke = Instance.new("UIStroke")
@@ -123,7 +123,7 @@ shrinkBtn.Font = Enum.Font.GothamBold
 shrinkBtn.Parent = mainFrame
 
 local shrinkCorner = Instance.new("UICorner")
-shrinkCorner.CornerRadius = UDim2.new(0, 5)
+shrinkCorner.CornerRadius = UDim.new(0, 5)
 shrinkCorner.Parent = shrinkBtn
 
 local hideBtn = Instance.new("TextButton")
@@ -137,7 +137,7 @@ hideBtn.Font = Enum.Font.GothamBold
 hideBtn.Parent = mainFrame
 
 local hideCorner = Instance.new("UICorner")
-hideCorner.CornerRadius = UDim2.new(0, 5)
+hideCorner.CornerRadius = UDim.new(0, 5)
 hideCorner.Parent = hideBtn
 
 local resetBtn = Instance.new("TextButton")
@@ -151,7 +151,7 @@ resetBtn.Font = Enum.Font.GothamBold
 resetBtn.Parent = mainFrame
 
 local resetCorner = Instance.new("UICorner")
-resetCorner.CornerRadius = UDim2.new(0, 5)
+resetCorner.CornerRadius = UDim.new(0, 5)
 resetCorner.Parent = resetBtn
 
 local isMini = false
@@ -495,7 +495,7 @@ local function makeStepBtn(text, xPos, delta)
 	b.Parent = stepCard
 
 	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim2.new(0, 5)
+	c.CornerRadius = UDim.new(0, 5)
 	c.Parent = b
 
 	b.MouseButton1Click:Connect(function()
