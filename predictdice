@@ -22,19 +22,24 @@ if oldGui then
 	oldGui:Destroy()
 end
 
--- 1 warna saja (Biru) untuk 4 dadu
+-- 6 warna (Biru, Merah, Oranye, Hijau, Ungu, Kuning) untuk 4 dadu
 local COLORS = {
-	{ name = "Blue", color = Color3.fromRGB(0, 0, 255) },
+	{ name = "Blue",   color = Color3.fromRGB(0, 0, 255) },
+	{ name = "Red",    color = Color3.fromRGB(255, 0, 0) },
+	{ name = "Orange", color = Color3.fromRGB(255, 140, 0) },
+	{ name = "Green",  color = Color3.fromRGB(34, 197, 94) },
+	{ name = "Purple", color = Color3.fromRGB(128, 0, 128) },
+	{ name = "Yellow", color = Color3.fromRGB(255, 220, 0) },
 }
 
 -- State lokal
-local currentRoll = {1, 1, 1, 1} -- Tetap 4 dadu dengan 1 warna
-local history = {}              -- Menyimpan riwayat roll { {1,1,1,1}, ... }
+local currentRoll = {1, 1, 2, 6} -- Tetap 4 dadu dengan 6 pilihan warna
+local history = {}              -- Menyimpan riwayat roll { {1,1,2,6}, ... }
 local stepOffset = 1
 local totalWins = 0             -- +1 total kemenangan
 local totalLosses = 0           -- -1 total kekalahan
 local nextNumber = 1            -- Lanjutan angka berikutnya
-local currentScore = 0          -- Skor di tengah bagian STEP
+local currentScore = 0          -- Skor = total kemenangan - total kekalahan
 local isRolling = false
 
 local screenGui = Instance.new("ScreenGui")
@@ -57,7 +62,7 @@ toggleShowBtn.Visible = false
 toggleShowBtn.Parent = screenGui
 
 local toggleShowCorner = Instance.new("UICorner")
-toggleShowCorner.CornerRadius = UDim.new(0, 7)
+toggleShowCorner.CornerRadius = UDim2.new(0, 7)
 toggleShowCorner.Parent = toggleShowBtn
 
 local mainFrame = Instance.new("Frame")
@@ -69,7 +74,7 @@ mainFrame.BorderSizePixel = 0
 mainFrame.Parent = screenGui
 
 local mainCorner = Instance.new("UICorner")
-mainCorner.CornerRadius = UDim.new(0, 11)
+mainCorner.CornerRadius = UDim2.new(0, 11)
 mainCorner.Parent = mainFrame
 
 local stroke = Instance.new("UIStroke")
@@ -112,7 +117,7 @@ shrinkBtn.Font = Enum.Font.GothamBold
 shrinkBtn.Parent = mainFrame
 
 local shrinkCorner = Instance.new("UICorner")
-shrinkCorner.CornerRadius = UDim.new(0, 5)
+shrinkCorner.CornerRadius = UDim2.new(0, 5)
 shrinkCorner.Parent = shrinkBtn
 
 local hideBtn = Instance.new("TextButton")
@@ -126,7 +131,7 @@ hideBtn.Font = Enum.Font.GothamBold
 hideBtn.Parent = mainFrame
 
 local hideCorner = Instance.new("UICorner")
-hideCorner.CornerRadius = UDim.new(0, 5)
+hideCorner.CornerRadius = UDim2.new(0, 5)
 hideCorner.Parent = hideBtn
 
 local resetBtn = Instance.new("TextButton")
@@ -140,7 +145,7 @@ resetBtn.Font = Enum.Font.GothamBold
 resetBtn.Parent = mainFrame
 
 local resetCorner = Instance.new("UICorner")
-resetCorner.CornerRadius = UDim.new(0, 5)
+resetCorner.CornerRadius = UDim2.new(0, 5)
 resetCorner.Parent = resetBtn
 
 local isMini = false
@@ -438,10 +443,10 @@ statsBtn.Font = Enum.Font.GothamMedium
 statsBtn.Parent = predCard
 
 local statsCorner = Instance.new("UICorner")
-statsCorner.CornerRadius = UDim.new(0, 5)
+statsCorner.CornerRadius = UDim2.new(0, 5)
 statsCorner.Parent = statsBtn
 
--- Kontrol +1 Menang, -1 Kalah, dan SCORE di tengah bagian STEP
+-- Kontrol +1 Menang, -1 Kalah, dan SCORE (total menang - total kalah) di tengah bagian STEP
 local stepCard = Instance.new("Frame")
 stepCard.Size = UDim2.new(1, -16, 0, 34)
 stepCard.Position = UDim2.new(0, 8, 0, 203)
@@ -484,7 +489,7 @@ local function makeOutcomeBtn(text, xPos, onClickFn)
 	b.Parent = stepCard
 
 	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, 5)
+	c.CornerRadius = UDim2.new(0, 5)
 	c.Parent = b
 
 	b.MouseButton1Click:Connect(onClickFn)
@@ -522,11 +527,11 @@ local function refreshDiceUI()
 	end
 end
 
--- Fungsi hitung skor & angka berikutnya berbasis riwayat, menang/kalah, dan step
+-- Fungsi hitung skor (total menang - total kalah) & angka berikutnya
 local function updatePrediction()
 	local totalRolls = #history
 	nextNumber = totalRolls + stepOffset
-	currentScore = math.max(0, (totalWins * 10) - (totalLosses * 5) + (totalRolls * 2))
+	currentScore = totalWins - totalLosses
 
 	nextBadge.Text = string.format("NEXT #%d", nextNumber)
 	scoreValueLabel.Text = tostring(currentScore)
@@ -534,10 +539,29 @@ local function updatePrediction()
 	footerLeft.Text = string.format("Rolls: %d • Next: %d", totalRolls, nextNumber)
 	footerRight.Text = string.format("W:%d L:%d • Step:%d", totalWins, totalLosses, stepOffset)
 
-	local bestColor = COLORS[1]
-	predSwatch.BackgroundColor3 = bestColor.color
-	predColorName.Text = bestColor.name
-	predColorName.TextColor3 = bestColor.color
+	if totalRolls > 0 then
+		local counts = {}
+		for idx = 1, #COLORS do
+			counts[idx] = 0
+		end
+		for _, r in ipairs(history) do
+			for _, colorIdx in ipairs(r) do
+				counts[colorIdx] = counts[colorIdx] + 1
+			end
+		end
+
+		local bestIdx = 1
+		for idx = 2, #COLORS do
+			if counts[idx] > counts[bestIdx] then
+				bestIdx = idx
+			end
+		end
+
+		local bestColor = COLORS[bestIdx]
+		predSwatch.BackgroundColor3 = bestColor.color
+		predColorName.Text = bestColor.name
+		predColorName.TextColor3 = bestColor.color
+	end
 end
 
 makeOutcomeBtn("+1 Win", 5, function()
@@ -558,7 +582,7 @@ makeOutcomeBtn("-1 Loss", 127, function()
 	updatePrediction()
 end)
 
--- Klik PREDICT: efek sentuhan START..., RNG rolling lokal, lalu catat & update prediksi
+-- Klik PREDICT: efek sentuhan START..., RNG rolling 6 warna, lalu catat & update prediksi
 predictBtn.MouseButton1Click:Connect(function()
 	if isRolling then
 		return
@@ -579,7 +603,6 @@ predictBtn.MouseButton1Click:Connect(function()
 			predColorName.Text = rngColor.name
 			predColorName.TextColor3 = rngColor.color
 			nextBadge.Text = string.format("NEXT #%d", #history + stepOffset + step)
-			scoreValueLabel.Text = tostring(math.max(0, currentScore + math.random(-5, 15)))
 
 			-- Makin lama makin melambat biar terasa hoki-hokian
 			local delayTime = 0.04 + (step / spinSteps) * 0.06
@@ -603,12 +626,15 @@ resetBtn.MouseButton1Click:Connect(function()
 	totalLosses = 0
 	nextNumber = 1
 	currentScore = 0
+	predSwatch.BackgroundColor3 = COLORS[1].color
+	predColorName.Text = COLORS[1].name
+	predColorName.TextColor3 = COLORS[1].color
 	updatePrediction()
 end)
 
 -- Klik Local Stats: tampilkan ringkasan di Output
 statsBtn.MouseButton1Click:Connect(function()
-	print(string.format("=== Local Stats (Rolls: %d | Wins: %d | Losses: %d | Next: #%d | Score: %d) ===", #history, totalWins, totalLosses, nextNumber, currentScore))
+	print(string.format("=== Local Stats (Rolls: %d | Wins: %d | Losses: %d | Score: %d | Next: #%d) ===", #history, totalWins, totalLosses, currentScore, nextNumber))
 end)
 
 refreshDiceUI()
