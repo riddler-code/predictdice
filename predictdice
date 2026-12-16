@@ -1,12 +1,23 @@
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
 
 local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
+local targetGuiParent = nil
+
+pcall(function()
+	if player then
+		targetGuiParent = player:FindFirstChildOfClass("PlayerGui") or player:WaitForChild("PlayerGui", 5)
+	end
+end)
+
+if not targetGuiParent then
+	targetGuiParent = CoreGui
+end
 
 -- Bersihkan GUI lama jika ada
-local oldGui = playerGui:FindFirstChild("DicePredictorGui")
+local oldGui = targetGuiParent:FindFirstChild("DicePredictorGui")
 if oldGui then
 	oldGui:Destroy()
 end
@@ -29,7 +40,8 @@ local isRolling = false
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "DicePredictorGui"
 screenGui.ResetOnSpawn = false
-screenGui.Parent = playerGui
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.Parent = targetGuiParent
 
 -- Tombol kecil saat GUI disembunyikan
 local toggleShowBtn = Instance.new("TextButton")
@@ -45,7 +57,7 @@ toggleShowBtn.Visible = false
 toggleShowBtn.Parent = screenGui
 
 local toggleShowCorner = Instance.new("UICorner")
-toggleShowCorner.CornerRadius = UDim2.new(0, 7)
+toggleShowCorner.CornerRadius = UDim.new(0, 7)
 toggleShowCorner.Parent = toggleShowBtn
 
 local mainFrame = Instance.new("Frame")
@@ -57,7 +69,7 @@ mainFrame.BorderSizePixel = 0
 mainFrame.Parent = screenGui
 
 local mainCorner = Instance.new("UICorner")
-mainCorner.CornerRadius = UDim2.new(0, 11)
+mainCorner.CornerRadius = UDim.new(0, 11)
 mainCorner.Parent = mainFrame
 
 local stroke = Instance.new("UIStroke")
@@ -100,7 +112,7 @@ shrinkBtn.Font = Enum.Font.GothamBold
 shrinkBtn.Parent = mainFrame
 
 local shrinkCorner = Instance.new("UICorner")
-shrinkCorner.CornerRadius = UDim2.new(0, 5)
+shrinkCorner.CornerRadius = UDim.new(0, 5)
 shrinkCorner.Parent = shrinkBtn
 
 local hideBtn = Instance.new("TextButton")
@@ -114,7 +126,7 @@ hideBtn.Font = Enum.Font.GothamBold
 hideBtn.Parent = mainFrame
 
 local hideCorner = Instance.new("UICorner")
-hideCorner.CornerRadius = UDim2.new(0, 5)
+hideCorner.CornerRadius = UDim.new(0, 5)
 hideCorner.Parent = hideBtn
 
 local resetBtn = Instance.new("TextButton")
@@ -255,7 +267,7 @@ for i = 1, 4 do
 	btn.Parent = slot
 
 	local btnCorner = Instance.new("UICorner")
-	btnCorner.CornerRadius = UDim2.new(0, 6)
+	btnCorner.CornerRadius = UDim.new(0, 6)
 	btnCorner.Parent = btn
 
 	local lbl = Instance.new("TextLabel")
@@ -290,7 +302,7 @@ predictBtn.Font = Enum.Font.GothamBold
 predictBtn.Parent = mainFrame
 
 local predictCorner = Instance.new("UICorner")
-predictCorner.CornerRadius = UDim2.new(0, 7)
+predictCorner.CornerRadius = UDim.new(0, 7)
 predictCorner.Parent = predictBtn
 
 -- Efek sentuhan "START..." saat PREDICT ditekan
@@ -408,7 +420,7 @@ local predSub = Instance.new("TextLabel")
 predSub.Size = UDim2.new(0, 95, 0, 10)
 predSub.Position = UDim2.new(0, 34, 0, 37)
 predSub.BackgroundTransparency = 1
-predSub.Text = "W:0 • L:0 • Next:1"
+predSub.Text = "From 0 rolls • Next #1"
 predSub.TextColor3 = Color3.fromRGB(150, 150, 170)
 predSub.TextSize = 6
 predSub.Font = Enum.Font.Gotham
@@ -559,7 +571,7 @@ predictBtn.MouseButton1Click:Connect(function()
 	local snapshot = { currentRoll[1], currentRoll[2], currentRoll[3], currentRoll[4] }
 	table.insert(history, snapshot)
 
-	spawn(function()
+	task.spawn(function()
 		local spinSteps = 14
 		for step = 1, spinSteps do
 			local rngColor = COLORS[math.random(1, #COLORS)]
@@ -571,7 +583,7 @@ predictBtn.MouseButton1Click:Connect(function()
 
 			-- Makin lama makin melambat biar terasa hoki-hokian
 			local delayTime = 0.04 + (step / spinSteps) * 0.06
-			wait(delayTime)
+			task.wait(delayTime)
 		end
 
 		updatePrediction()
