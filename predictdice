@@ -1,3 +1,5 @@
+print("DicePredictor Loaded")
+
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
@@ -32,14 +34,20 @@ screenGui.Name = "DicePredictorGui"
 screenGui.ResetOnSpawn = false
 screenGui.Parent = playerGui
 
--- Efek suara roll / predict
-local rollSound = Instance.new("Sound")
-rollSound.Name = "RollSound"
-rollSound.SoundId = "rbxassetid://99433767228847"
-rollSound.Volume = 0.8
-rollSound.Parent = screenGui
+-- Efek suara roll / predict (aman jika diblokir/gagal)
+local rollSound = nil
+pcall(function()
+	rollSound = Instance.new("Sound")
+	rollSound.Name = "RollSound"
+	rollSound.SoundId = "rbxassetid://99433767228847"
+	rollSound.Volume = 0.8
+	rollSound.Parent = screenGui
+end)
 
 local function playRollTick(step, totalSteps)
+	if not rollSound then
+		return
+	end
 	pcall(function()
 		rollSound.PlaybackSpeed = 0.92 + ((step / math.max(1, totalSteps)) * 0.25)
 		rollSound:Play()
@@ -72,7 +80,7 @@ mainFrame.BorderSizePixel = 0
 mainFrame.Parent = screenGui
 
 local mainCorner = Instance.new("UICorner")
-mainCorner.CornerRadius = UDim.new(0, 11)
+mainCorner.CornerRadius = UDim2.new(0, 11)
 mainCorner.Parent = mainFrame
 
 local stroke = Instance.new("UIStroke")
@@ -487,7 +495,7 @@ local function makeStepBtn(text, xPos, delta)
 	b.Parent = stepCard
 
 	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, 5)
+	c.CornerRadius = UDim2.new(0, 5)
 	c.Parent = b
 
 	b.MouseButton1Click:Connect(function()
