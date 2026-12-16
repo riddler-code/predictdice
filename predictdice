@@ -1,5 +1,3 @@
-print("DicePredictor Loaded")
-
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
@@ -13,46 +11,25 @@ if oldGui then
 	oldGui:Destroy()
 end
 
--- Palet warna (6 warna seperti "6-Color Local Engine")
+-- 1 warna saja (Biru) untuk 4 dadu
 local COLORS = {
-	{ name = "Blue",   color = Color3.fromRGB(24, 119, 242) },
-	{ name = "Orange", color = Color3.fromRGB(234, 88, 12) },
-	{ name = "Green",  color = Color3.fromRGB(34, 197, 94) },
-	{ name = "Red",    color = Color3.fromRGB(239, 68, 68) },
-	{ name = "Purple", color = Color3.fromRGB(168, 85, 247) },
-	{ name = "Yellow", color = Color3.fromRGB(234, 179, 8) },
+	{ name = "Blue", color = Color3.fromRGB(0, 0, 255) },
 }
 
 -- State lokal
-local currentRoll = {1, 1, 1, 2} -- Index warna untuk 4 dadu (Blue, Blue, Blue, Orange)
-local history = {}              -- Menyimpan riwayat roll { {1,1,1,2}, ... }
+local currentRoll = {1, 1, 1, 1} -- Tetap 4 dadu dengan 1 warna
+local history = {}              -- Menyimpan riwayat roll { {1,1,1,1}, ... }
 local stepOffset = 1
+local totalWins = 0             -- +1 total kemenangan
+local totalLosses = 0           -- -1 total kekalahan
+local nextNumber = 1            -- Lanjutan angka berikutnya
+local currentScore = 0          -- Skor di tengah bagian STEP
 local isRolling = false
 
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "DicePredictorGui"
 screenGui.ResetOnSpawn = false
 screenGui.Parent = playerGui
-
--- Efek suara roll / predict (aman jika diblokir/gagal)
-local rollSound = nil
-pcall(function()
-	rollSound = Instance.new("Sound")
-	rollSound.Name = "RollSound"
-	rollSound.SoundId = "rbxassetid://99433767228847"
-	rollSound.Volume = 0.8
-	rollSound.Parent = screenGui
-end)
-
-local function playRollTick(step, totalSteps)
-	if not rollSound then
-		return
-	end
-	pcall(function()
-		rollSound.PlaybackSpeed = 0.92 + ((step / math.max(1, totalSteps)) * 0.25)
-		rollSound:Play()
-	end)
-end
 
 -- Tombol kecil saat GUI disembunyikan
 local toggleShowBtn = Instance.new("TextButton")
@@ -68,7 +45,7 @@ toggleShowBtn.Visible = false
 toggleShowBtn.Parent = screenGui
 
 local toggleShowCorner = Instance.new("UICorner")
-toggleShowCorner.CornerRadius = UDim.new(0, 7)
+toggleShowCorner.CornerRadius = UDim2.new(0, 7)
 toggleShowCorner.Parent = toggleShowBtn
 
 local mainFrame = Instance.new("Frame")
@@ -80,7 +57,7 @@ mainFrame.BorderSizePixel = 0
 mainFrame.Parent = screenGui
 
 local mainCorner = Instance.new("UICorner")
-mainCorner.CornerRadius = UDim.new(0, 11)
+mainCorner.CornerRadius = UDim2.new(0, 11)
 mainCorner.Parent = mainFrame
 
 local stroke = Instance.new("UIStroke")
@@ -123,7 +100,7 @@ shrinkBtn.Font = Enum.Font.GothamBold
 shrinkBtn.Parent = mainFrame
 
 local shrinkCorner = Instance.new("UICorner")
-shrinkCorner.CornerRadius = UDim.new(0, 5)
+shrinkCorner.CornerRadius = UDim2.new(0, 5)
 shrinkCorner.Parent = shrinkBtn
 
 local hideBtn = Instance.new("TextButton")
@@ -137,7 +114,7 @@ hideBtn.Font = Enum.Font.GothamBold
 hideBtn.Parent = mainFrame
 
 local hideCorner = Instance.new("UICorner")
-hideCorner.CornerRadius = UDim.new(0, 5)
+hideCorner.CornerRadius = UDim2.new(0, 5)
 hideCorner.Parent = hideBtn
 
 local resetBtn = Instance.new("TextButton")
@@ -278,7 +255,7 @@ for i = 1, 4 do
 	btn.Parent = slot
 
 	local btnCorner = Instance.new("UICorner")
-	btnCorner.CornerRadius = UDim.new(0, 6)
+	btnCorner.CornerRadius = UDim2.new(0, 6)
 	btnCorner.Parent = btn
 
 	local lbl = Instance.new("TextLabel")
@@ -313,7 +290,7 @@ predictBtn.Font = Enum.Font.GothamBold
 predictBtn.Parent = mainFrame
 
 local predictCorner = Instance.new("UICorner")
-predictCorner.CornerRadius = UDim.new(0, 7)
+predictCorner.CornerRadius = UDim2.new(0, 7)
 predictCorner.Parent = predictBtn
 
 -- Efek sentuhan "START..." saat PREDICT ditekan
@@ -383,19 +360,19 @@ topPredTitle.Font = Enum.Font.GothamBold
 topPredTitle.TextXAlignment = Enum.TextXAlignment.Left
 topPredTitle.Parent = predCard
 
-local scoreBadge = Instance.new("TextLabel")
-scoreBadge.Size = UDim2.new(0, 82, 0, 13)
-scoreBadge.Position = UDim2.new(1, -89, 0, 4)
-scoreBadge.BackgroundColor3 = Color3.fromRGB(58, 24, 38)
-scoreBadge.Text = "MODEL SCORE 0%"
-scoreBadge.TextColor3 = Color3.fromRGB(251, 113, 133)
-scoreBadge.TextSize = 6
-scoreBadge.Font = Enum.Font.GothamBold
-scoreBadge.Parent = predCard
+local nextBadge = Instance.new("TextLabel")
+nextBadge.Size = UDim2.new(0, 82, 0, 13)
+nextBadge.Position = UDim2.new(1, -89, 0, 4)
+nextBadge.BackgroundColor3 = Color3.fromRGB(58, 24, 38)
+nextBadge.Text = "NEXT #1"
+nextBadge.TextColor3 = Color3.fromRGB(251, 113, 133)
+nextBadge.TextSize = 6
+nextBadge.Font = Enum.Font.GothamBold
+nextBadge.Parent = predCard
 
 local badgeCorner = Instance.new("UICorner")
 badgeCorner.CornerRadius = UDim.new(0, 4)
-badgeCorner.Parent = scoreBadge
+badgeCorner.Parent = nextBadge
 
 local predSwatch = Instance.new("Frame")
 predSwatch.Size = UDim2.new(0, 22, 0, 22)
@@ -428,10 +405,10 @@ predColorName.TextXAlignment = Enum.TextXAlignment.Left
 predColorName.Parent = predCard
 
 local predSub = Instance.new("TextLabel")
-predSub.Size = UDim2.new(0, 82, 0, 10)
+predSub.Size = UDim2.new(0, 95, 0, 10)
 predSub.Position = UDim2.new(0, 34, 0, 37)
 predSub.BackgroundTransparency = 1
-predSub.Text = "From 0 recorded rolls"
+predSub.Text = "W:0 • L:0 • Next:1"
 predSub.TextColor3 = Color3.fromRGB(150, 150, 170)
 predSub.TextSize = 6
 predSub.Font = Enum.Font.Gotham
@@ -452,7 +429,7 @@ local statsCorner = Instance.new("UICorner")
 statsCorner.CornerRadius = UDim.new(0, 5)
 statsCorner.Parent = statsBtn
 
--- Kontrol Step (-10, -1, STEP, +1, +10)
+-- Kontrol +1 Menang, -1 Kalah, dan SCORE di tengah bagian STEP
 local stepCard = Instance.new("Frame")
 stepCard.Size = UDim2.new(1, -16, 0, 34)
 stepCard.Position = UDim2.new(0, 8, 0, 203)
@@ -463,34 +440,34 @@ local stepCorner = Instance.new("UICorner")
 stepCorner.CornerRadius = UDim.new(0, 8)
 stepCorner.Parent = stepCard
 
-local stepValueLabel = Instance.new("TextLabel")
-stepValueLabel.Size = UDim2.new(0, 34, 0, 13)
-stepValueLabel.Position = UDim2.new(0.5, -17, 0, 3)
-stepValueLabel.BackgroundTransparency = 1
-stepValueLabel.Text = tostring(stepOffset)
-stepValueLabel.TextColor3 = Color3.fromRGB(240, 240, 250)
-stepValueLabel.TextSize = 10
-stepValueLabel.Font = Enum.Font.GothamBold
-stepValueLabel.Parent = stepCard
+local scoreValueLabel = Instance.new("TextLabel")
+scoreValueLabel.Size = UDim2.new(0, 54, 0, 13)
+scoreValueLabel.Position = UDim2.new(0.5, -27, 0, 3)
+scoreValueLabel.BackgroundTransparency = 1
+scoreValueLabel.Text = "0"
+scoreValueLabel.TextColor3 = Color3.fromRGB(240, 240, 250)
+scoreValueLabel.TextSize = 10
+scoreValueLabel.Font = Enum.Font.GothamBold
+scoreValueLabel.Parent = stepCard
 
-local stepTitleLabel = Instance.new("TextLabel")
-stepTitleLabel.Size = UDim2.new(0, 34, 0, 9)
-stepTitleLabel.Position = UDim2.new(0.5, -17, 0, 18)
-stepTitleLabel.BackgroundTransparency = 1
-stepTitleLabel.Text = "STEP"
-stepTitleLabel.TextColor3 = Color3.fromRGB(140, 140, 160)
-stepTitleLabel.TextSize = 6
-stepTitleLabel.Font = Enum.Font.GothamBold
-stepTitleLabel.Parent = stepCard
+local scoreTitleLabel = Instance.new("TextLabel")
+scoreTitleLabel.Size = UDim2.new(0, 54, 0, 9)
+scoreTitleLabel.Position = UDim2.new(0.5, -27, 0, 18)
+scoreTitleLabel.BackgroundTransparency = 1
+scoreTitleLabel.Text = "SCORE"
+scoreTitleLabel.TextColor3 = Color3.fromRGB(140, 140, 160)
+scoreTitleLabel.TextSize = 6
+scoreTitleLabel.Font = Enum.Font.GothamBold
+scoreTitleLabel.Parent = stepCard
 
-local function makeStepBtn(text, xPos, delta)
+local function makeOutcomeBtn(text, xPos, onClickFn)
 	local b = Instance.new("TextButton")
-	b.Size = UDim2.new(0, 26, 0, 20)
+	b.Size = UDim2.new(0, 42, 0, 20)
 	b.Position = UDim2.new(0, xPos, 0.5, -10)
 	b.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
 	b.Text = text
 	b.TextColor3 = Color3.fromRGB(220, 220, 235)
-	b.TextSize = 8
+	b.TextSize = 7
 	b.Font = Enum.Font.GothamBold
 	b.Parent = stepCard
 
@@ -498,23 +475,15 @@ local function makeStepBtn(text, xPos, delta)
 	c.CornerRadius = UDim.new(0, 5)
 	c.Parent = b
 
-	b.MouseButton1Click:Connect(function()
-		stepOffset = math.max(1, stepOffset + delta)
-		stepValueLabel.Text = tostring(stepOffset)
-	end)
+	b.MouseButton1Click:Connect(onClickFn)
 end
-
-makeStepBtn("-10", 5, -10)
-makeStepBtn("-1", 34, -1)
-makeStepBtn("+1", 114, 1)
-makeStepBtn("+10", 143, 10)
 
 -- Footer
 local footerLeft = Instance.new("TextLabel")
 footerLeft.Size = UDim2.new(0.55, 0, 0, 13)
 footerLeft.Position = UDim2.new(0, 8, 1, -17)
 footerLeft.BackgroundTransparency = 1
-footerLeft.Text = "Rolls: 0 • Dice: 0"
+footerLeft.Text = "Rolls: 0 • Next: 1"
 footerLeft.TextColor3 = Color3.fromRGB(130, 130, 150)
 footerLeft.TextSize = 6
 footerLeft.Font = Enum.Font.Gotham
@@ -525,7 +494,7 @@ local footerRight = Instance.new("TextLabel")
 footerRight.Size = UDim2.new(0.45, -8, 0, 13)
 footerRight.Position = UDim2.new(0.55, 0, 1, -17)
 footerRight.BackgroundTransparency = 1
-footerRight.Text = "6-Color Local Engine"
+footerRight.Text = "W:0 L:0 • Step:1"
 footerRight.TextColor3 = Color3.fromRGB(130, 130, 150)
 footerRight.TextSize = 6
 footerRight.Font = Enum.Font.Gotham
@@ -541,52 +510,43 @@ local function refreshDiceUI()
 	end
 end
 
--- Fungsi hitung prediksi berbasis frekuensi riwayat lokal + step
+-- Fungsi hitung skor & angka berikutnya berbasis riwayat, menang/kalah, dan step
 local function updatePrediction()
 	local totalRolls = #history
-	local totalDice = totalRolls * 4
-	footerLeft.Text = string.format("Rolls: %d • Dice: %d", totalRolls, totalDice)
-	predSub.Text = string.format("From %d recorded rolls", totalRolls)
+	nextNumber = totalRolls + stepOffset
+	currentScore = math.max(0, (totalWins * 10) - (totalLosses * 5) + (totalRolls * 2))
 
-	if totalRolls == 0 then
-		scoreBadge.Text = "MODEL SCORE 0%"
-		return
-	end
+	nextBadge.Text = string.format("NEXT #%d", nextNumber)
+	scoreValueLabel.Text = tostring(currentScore)
+	predSub.Text = string.format("From %d rolls • Next #%d", totalRolls, nextNumber)
+	footerLeft.Text = string.format("Rolls: %d • Next: %d", totalRolls, nextNumber)
+	footerRight.Text = string.format("W:%d L:%d • Step:%d", totalWins, totalLosses, stepOffset)
 
-	local counts = {}
-	for idx = 1, #COLORS do
-		counts[idx] = 0
-	end
-
-	-- Beri bobot lebih pada roll terbaru & pengaruh step
-	local startIdx = math.max(1, totalRolls - (stepOffset * 5) + 1)
-	local totalWeight = 0
-
-	for rIdx = startIdx, totalRolls do
-		local weight = 1 + ((rIdx - startIdx + 1) / math.max(1, stepOffset))
-		for _, colorIdx in ipairs(history[rIdx]) do
-			counts[colorIdx] = counts[colorIdx] + weight
-			totalWeight = totalWeight + weight
-		end
-	end
-
-	local bestIdx = 1
-	for idx = 2, #COLORS do
-		if counts[idx] > counts[bestIdx] then
-			bestIdx = idx
-		end
-	end
-
-	local bestColor = COLORS[bestIdx]
-	local scorePercent = math.clamp(math.round((counts[bestIdx] / math.max(1, totalWeight)) * 100), 1, 99)
-
+	local bestColor = COLORS[1]
 	predSwatch.BackgroundColor3 = bestColor.color
 	predColorName.Text = bestColor.name
 	predColorName.TextColor3 = bestColor.color
-	scoreBadge.Text = string.format("MODEL SCORE %d%%", scorePercent)
 end
 
--- Klik PREDICT: efek sentuhan START..., RNG rolling warna, suara, lalu catat & update prediksi
+makeOutcomeBtn("+1 Win", 5, function()
+	if isRolling then
+		return
+	end
+	totalWins = totalWins + 1
+	stepOffset = stepOffset + 1
+	updatePrediction()
+end)
+
+makeOutcomeBtn("-1 Loss", 127, function()
+	if isRolling then
+		return
+	end
+	totalLosses = totalLosses + 1
+	stepOffset = math.max(1, stepOffset - 1)
+	updatePrediction()
+end)
+
+-- Klik PREDICT: efek sentuhan START..., RNG rolling lokal, lalu catat & update prediksi
 predictBtn.MouseButton1Click:Connect(function()
 	if isRolling then
 		return
@@ -602,13 +562,12 @@ predictBtn.MouseButton1Click:Connect(function()
 	spawn(function()
 		local spinSteps = 14
 		for step = 1, spinSteps do
-			playRollTick(step, spinSteps)
-
 			local rngColor = COLORS[math.random(1, #COLORS)]
 			predSwatch.BackgroundColor3 = rngColor.color
 			predColorName.Text = rngColor.name
 			predColorName.TextColor3 = rngColor.color
-			scoreBadge.Text = string.format("RNG ROLL %d%%", math.random(15, 99))
+			nextBadge.Text = string.format("NEXT #%d", #history + stepOffset + step)
+			scoreValueLabel.Text = tostring(math.max(0, currentScore + math.random(-5, 15)))
 
 			-- Makin lama makin melambat biar terasa hoki-hokian
 			local delayTime = 0.04 + (step / spinSteps) * 0.06
@@ -621,33 +580,23 @@ predictBtn.MouseButton1Click:Connect(function()
 	end)
 end)
 
--- Klik Reset: hapus riwayat
+-- Klik Reset: hapus riwayat, menang/kalah, dan angka berikutnya
 resetBtn.MouseButton1Click:Connect(function()
 	if isRolling then
 		return
 	end
 	history = {}
 	stepOffset = 1
-	stepValueLabel.Text = "1"
-	predSwatch.BackgroundColor3 = COLORS[1].color
-	predColorName.Text = COLORS[1].name
-	predColorName.TextColor3 = COLORS[1].color
+	totalWins = 0
+	totalLosses = 0
+	nextNumber = 1
+	currentScore = 0
 	updatePrediction()
 end)
 
 -- Klik Local Stats: tampilkan ringkasan di Output
 statsBtn.MouseButton1Click:Connect(function()
-	print("=== Local Stats (Recorded Rolls: " .. #history .. ") ===")
-	local totals = {}
-	for i, c in ipairs(COLORS) do totals[i] = 0 end
-	for _, r in ipairs(history) do
-		for _, cIdx in ipairs(r) do
-			totals[cIdx] = totals[cIdx] + 1
-		end
-	end
-	for i, c in ipairs(COLORS) do
-		print(string.format("- %s: %d", c.name, totals[i]))
-	end
+	print(string.format("=== Local Stats (Rolls: %d | Wins: %d | Losses: %d | Next: #%d | Score: %d) ===", #history, totalWins, totalLosses, nextNumber, currentScore))
 end)
 
 refreshDiceUI()
